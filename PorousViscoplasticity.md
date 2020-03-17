@@ -24,6 +24,14 @@ Some implementations of these models are available in `MFront` (Gurson, GTN, ...
 };
 ````
 
+> **Note**
+> For backward compatibility, effect of the porosity on plastic flows will not be taken into account 
+> if no porosity_evolution is taken into accound.
+
+## Assumptions
+
+## Effect of the porosity on the (visco-)plastic flow 
+
 ## Porosity evolution
 
 The evolution of the porosity is given a the sum of:
