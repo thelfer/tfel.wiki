@@ -15,68 +15,141 @@ Some implementations of these models are available in `MFront` (Gurson, GTN, ...
     poisson_ratio : 0.3
   },
   inelastic_flow : "Plasticity" {
-    criterion : "GursonTvergaardNeedleman"{
-       q1 :,
-       q2 :
+    criterion : "Porous"{
+      equivalent_porous_stress : "GursonTvergaardNeedleman" {
+        q1 :,
+        q2 :
+      },
+      porosity_evolution: {
+        nucleation_criterion: "",
+      }
     },
     isotropic_hardening : "Voce" {R0 : 200, Rinf : 100, b : 20},
-  }
-  porosity_evolution: {
-    nucleation_criterion: "",
-    coalescence_criterion: ""
   }
 };
 ````
 
 > **Note**
 > For backward compatibility, effect of the porosity on plastic flows will not be taken into account 
-> if no porosity_evolution is taken into accound.
+> if no porosity_evolution is taken into account.
 
-## Declaration of the porosity state variable
 
-The porosity may be declared before the declaration of the
-`StandardElastoViscoplasticity` brick.
+Using the criterion `Porous` implies the following consequences:
 
-## Effect of the porosity on the (visco-)plastic flow 
+- The porosity $f$ is added as an internal state variable ;
 
-### Definition of the equivalent plastic strain
+- Auxiliary state variable may be declared, as well as their evolution laws, if necessary ;
 
-### Effect on material properties
+- All materials parameters may depend on porosity and auxiliary state variables ;
 
-Material properties may depend on porosity. However, the associated
-terms in the jacobian are discarded.
+- The yield criterion is:
 
-### Effect of the kinematic hardening
+$$ g = \sigma^{\star}(\sigma,f) - R(p) \leq 0 $$
 
-The effect of porosity on the kinematic hardening does not make
-consensus right now. For this reason, 
+for plastic flow, and:
 
-## List of "porous" inelastic flows
+$$ g = \left< \frac{\sigma^{\star}(\sigma,f) - R(p)}{K}   \right>^n $$
 
-Ponte-Castaneda
+for visco-plastic flow. As the effect of porosity on the kinematic hardening does not make consensus in the literature, only isotropic hardening is considered.
 
-## List of "porous" stress criteria
+Flow rule is given through normality:
 
-- Green
-- Drucker-Prager
-- Gurson
-- GGurson-Tvergaard-Needleman
-- Besson
+$$\dot{\epsilon}_p = (1 - f) \dot{p} \frac{\partial \sigma^{\star}}{\partial \sigma} $$
+
+for plastic flow, and:
+
+$$\dot{\epsilon}_p = (1 - f) g \frac{\partial \sigma^{\star}}{\partial \sigma} $$
+
+for viscoplastic flow.
+
+## List of equivalent porous stress $\sigma^{\star}$
+
+Different equivalent porous stress are available and are described below.
+
+- **Green**
+
+$$\sigma^{\star} = \sqrt{A \sigma_{eq}^{vM} + B \sigma_m} $$
+
+where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress.
+
+- **Elliptic**
+
+$$\sigma^{\star} = \sqrt{\sigma:A:\sigma} $$
+
+where $A$ is a fourth-order tensor. Green model is a particular case of the elliptic model.
+
+- **Gurson**
+
+$$\left( \frac{\sigma_{eq}^{vM}}{\sigma^{\star}} \right)^2 + 2 f \cosh{\left( \frac{3}{2} \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - f^2  = 0$$ 
+
+which defined implicitely $\sigma^{\star}$, where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress.
+
+- **GursonTvergaardNeedleman**
+
+$$\left( \frac{\sigma_{eq}^{vM}}{\sigma^{\star}} \right)^2 + 2 q_1 f \cosh{\left( \frac{3}{2} q_2 \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - q_3 f^2  = 0$$ 
+
+which defines implicitely $\sigma^{\star}$, where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress. Gurson model is a particular case of the GursonTvergaardNeedleman. 
+
+- **UserDefinedGenericGrowth**
+
+$$  \frac{\sigma:A:\sigma}{\sigma^{\star}} + B \cosh{\left(  \frac{C:\sigma}{\sigma^{\star}}    \right)} + D = 0$$ 
+
+which defines implicitely $\sigma^{\star}$. The parameters $\{A,B,C,D\}$
+ may depend on stress tensor and state variable. The derivative of these parameters may be given to be accounted for in the Jacobian matrix. Gurson and GursonTvergaardNeedleman models are particular cases of the GursonTvergaardNeedleman.
+ 
+- **UserDefinedGenericCoalescence**
+
+$$ \sigma^{\star} = A \sigma_I$$
+
+where $\sigma_I$ is the maximal principal stress. The parameter $A$  may depend on stress tensor and state variables. The derivative of this parameter may be given to be accounted for in the Jacobian matrix.
 
 ## Porosity evolution
 
 The evolution of the porosity is given a the sum of:
 
-- nucleation terms
-- growth terms deduced from the porous (visco-)plastic flows
+- **growth term** deduced from the porous (visco-)plastic flow $f_{\mathrm{growth}}$
 
-### Nucleation criteria
+- **nucleation terms** $f^i_{\mathrm{nuc}}$
 
-### Description of the porosity growth
+The porosity evolution is thus given by the following equation:
 
+$$\dot{f} = \dot{f}_{\mathrm{growth}} + \sum_i \dot{f}^i_{\mathrm{nuc}} $$
 
+### Growth term
 
-## Coalesence criteria
+The growth term is deduced from from the porous (visco-)plastic flow based on the assumption of volume conservation:
+
+$$\dot{f}_{\mathrm{growth}} = (1 - f) \mathrm{trace}\left( \epsilon_p \right) $$
+
+where $\epsilon_p$ is the plastic strain tensor.
+
+### Nucleation terms
+
+Different nucleation terms are available and are described below. Multiple nucleation terms can be used simultaneously.
+
+- **Chu-Needleman strain based** $$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\left( -\frac{1}{2} \left(\frac{p - \epsilon_N}{s_N} \right)  \right)     }\dot{p}$$
+
+where $\{f_N,s_N,\epsilon_N\}$ are material parameters, and $p$ is thematrix  equivalent plastic strain.
+
+- **Chu-Needleman stress based** $$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\left( -\frac{1}{2} \left(\frac{\sigma_I - \sigma_N}{s_N} \right)  \right)     }\dot{p}$$
+
+where $\{f_N,s_N,\sigma_N\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
+
+- **Power-Law strain based** $$\dot{f}_{\mathrm{nuc}} = f_N \left|\frac{p}{\epsilon_N} - 1 \right|^m \dot{p} $$
+
+where $\{f_N,m,\epsilon_N\}$ are material parameters, and $p$ is thematrix  equivalent plastic strain.
+
+- **Power-Law stress based** $$\dot{f}_{\mathrm{nuc}} = f_N \left|\frac{\sigma_I}{\sigma_N} - 1 \right|^m \dot{p} $$
+
+where $\{f_N,m,\sigma_N\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
+
+- **User-defined** $$\dot{f}_{\mathrm{nuc}} = \mathcal{F}\left(\mathrm{varInt}   \right) \dot{p}$$
+
+where $\mathcal{F}$ is an user-defined function that may depend on stres and strain tensors invariants, as well as on (auxiliary)-state variables.
+
+### Numerical implementation
+
+All parameters may depend on external and internal state variables.
 
 # References
 
