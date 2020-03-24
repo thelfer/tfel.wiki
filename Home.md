@@ -4,3 +4,6 @@
 
 - [Design of the extension of the `StandardElastoViscoplasiticty` brick to porous materials](PorousViscoPlasticity)
 
+## Devolopping in `TFEL`
+
+- [Extending the `StandardElastoViscoPlasticity` brick](ExtendingStandardElastoViscoPlasticityBrick)

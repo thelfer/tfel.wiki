@@ -1,0 +1,7 @@
+@DSL Implicit;
+@Brick StandardElasticity;
+@Author __Author__;
+@Date __Author__;
+@Description{
+  Implementation of a perfect plastic behaviour based on the __
+}

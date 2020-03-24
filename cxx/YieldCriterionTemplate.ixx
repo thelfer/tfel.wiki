@@ -1,0 +1,65 @@
+/*!
+ * \file   include/TFEL/Material/__StressCriterionName__YieldCriterion.ixx
+ * \brief
+ * \author __Author__
+ * \date   __Date__
+ * \copyright Copyright (C) 2006-2018 CEA/DEN, EDF R&D. All rights
+ * reserved.
+ * This project is publicly released under either the GNU GPL Licence
+ * or the CECILL-A licence. A copy of thoses licences are delivered
+ * with the sources of TFEL. CEA or EDF may also distribute this
+ * project under specific licensing conditions.
+ */
+
+#ifndef LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___IXX
+#define LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___IXX
+
+#include <cmath>
+#include <tuple>
+#include <algorithm>
+
+namespace tfel {
+
+  namespace material {
+
+    template <typename StressStensor>
+    __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
+        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+      using real = __StressCriterionName__BaseType<StressStensor>;
+      const auto seq = sigmaeq(s);
+      return;
+    }  // end of compute__StressCriterionName__YieldStress
+
+    template <typename StressStensor>
+    std::tuple<__StressCriterionName__StressType<StressStensor>,
+               __StressCriterionName__StressNormalType<StressStensor>>
+    compute__StressCriterionName__StressNormal(
+        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+      constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
+      using stress = __StressCriterionName__StressType<StressStensor>;
+      using real = __StressCriterionName__BaseType<StressStensor>;
+      using normal = __StressCriterionName__StressNormalType<StressStensor>;
+      return;
+    }  // end of compute__StressCriterionName__StressNormal
+
+    template <typename StressStensor>
+    std::tuple<__StressCriterionName__StressType<StressStensor>,
+               __StressCriterionName__StressNormalType<StressStensor>,
+               __StressCriterionName__StressSecondDerivativeType<StressStensor>>
+    compute__StressCriterionName__StressSecondDerivative(
+        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+      constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
+      using stress = __StressCriterionName__StressType<StressStensor>;
+      using real = __StressCriterionName__BaseType<StressStensor>;
+      using istress = tfel::math::result_type<real, stress, tfel::math::OpDiv>;
+      using normal = __StressCriterionName__StressNormalType<StressStensor>;
+      using second_derivative =
+          __StressCriterionName__StressSecondDerivativeType<StressStensor>;
+      return;
+    }  // end of compute__StressCriterionName__SecondDerivative
+
+  }  // end of namespace material
+
+}  // end of namespace tfel
+
+#endif /* LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___IXX */
