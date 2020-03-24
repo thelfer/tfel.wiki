@@ -68,40 +68,72 @@ Different equivalent porous stress are available and are described below.
 
 - **Green**
 
-$$\sigma^{\star} = \sqrt{A \sigma_{eq}^{vM} + B \sigma_m} $$
+$$\sigma^{\star} = \sqrt{\sigma_{vM}^{2} + 9 f  \sigma_m^2} $$
 
-where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress.
+where $\displaystyle{\sigma_{vM} = \sqrt{\frac{3}{2} \underline{s} : \underline{s}}}$ is the von Mises equivalent stress, and $\displaystyle{\sigma_m = \frac{1}{3}\mathrm{trace}\left(\underline{\sigma}\right)}$ the mean stress. The flow direction is:
+
+$$\displaystyle{\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} = \frac{3 \underline{s} + 6 f \sigma_m \underline{1}}{2\sigma^{\star}}} $$
 
 - **Elliptic**
 
-$$\sigma^{\star} = \sqrt{\sigma:A:\sigma} $$
+$$\sigma^{\star} = \sqrt{\underline{\sigma}:\underline{\bf{A}}:\underline{\sigma}} $$
 
-where $A$ is a fourth-order tensor. Green model is a particular case of the elliptic model.
+where $\underline{\bf{A}}$ is a fourth-order tensor. Green model is a particular case of the elliptic model. The flow direction is:
+
+$$\displaystyle{\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} =  \frac{\underline{\bf{A}}:\underline{\sigma}}{\sigma^{\star}}  } $$
 
 - **Gurson**
 
-$$\left( \frac{\sigma_{eq}^{vM}}{\sigma^{\star}} \right)^2 + 2 f \cosh{\left( \frac{3}{2} \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - f^2  = 0$$ 
+$$ S = \left( \frac{\sigma_{vM}}{\sigma^{\star}} \right)^2 + 2 f \cosh{\left( \frac{3}{2} \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - f^2  = 0$$ 
 
-which defined implicitely $\sigma^{\star}$, where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress.
+which defined implicitly $\sigma^{\star}$, where $\sigma_{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress. The flow direction is:
+
+$$\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} = -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial {\underline{\sigma}}}$$
+
+where $\displaystyle{\left( \frac{\partial S}{\partial \sigma_{\star}} \right)}$ and $\displaystyle{\frac{\partial S}{\partial {\underline{\sigma}}}}$ are:
+
+$$\left( \frac{\partial S}{\partial \sigma_{\star}} \right) = -2 \frac{\sigma_{vM}^2}{\sigma_{\star}^3} - \frac{3 f \sigma_m}{\sigma_{\star}^2}\sinh{\left(\frac{3}{2} \frac{\sigma_m}{\sigma_{\star}}\right)} $$
+
+$$\frac{\partial S}{\partial {\underline{\sigma}}} = 3 \frac{\underline{s}}{\sigma_{\star}^2} + \frac{3 f}{\sigma_{\star}}\sinh{\left(\frac{3}{2} \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1}  $$
 
 - **GursonTvergaardNeedleman**
 
-$$\left( \frac{\sigma_{eq}^{vM}}{\sigma^{\star}} \right)^2 + 2 q_1 f \cosh{\left( \frac{3}{2} q_2 \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - q_3 f^2  = 0$$ 
+$$ S = \left( \frac{\sigma_{vM}}{\sigma^{\star}} \right)^2 + 2 q_1 f \cosh{\left( \frac{3}{2} q_2 \frac{\sigma_m}{\sigma^{\star}}    \right)} - 1 - q_3 f^2  = 0$$ 
 
-which defines implicitely $\sigma^{\star}$, where $\sigma_{eq}^{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress. Gurson model is a particular case of the GursonTvergaardNeedleman. 
+which defines implicitly $\sigma^{\star}$, where $\sigma_{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress. Gurson model is a particular case of the GursonTvergaardNeedleman. The flow direction is:
+
+$$\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} = -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial {\underline{\sigma}}}$$
+
+where $\displaystyle{\left( \frac{\partial S}{\partial \sigma_{\star}} \right)}$ and $\displaystyle{\frac{\partial S}{\partial {\underline{\sigma}}}}$ are:
+
+$$\left( \frac{\partial S}{\partial \sigma_{\star}} \right) = -2 \frac{\sigma_{vM}^2}{\sigma_{\star}^3} - \frac{3 q_1 f \sigma_m}{\sigma_{\star}^2}\sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} $$
+
+$$\frac{\partial S}{\partial {\underline{\sigma}}} = 3 \frac{\underline{s}}{\sigma_{\star}^2} + \frac{3 q_1 f}{\sigma_{\star}}\sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1}  $$ 
 
 - **UserDefinedGenericGrowth**
 
-$$  \frac{\sigma:A:\sigma}{\sigma^{\star}} + B \cosh{\left(  \frac{C:\sigma}{\sigma^{\star}}    \right)} + D = 0$$ 
+$$  S = A\frac{\sigma_1}{\sigma^{\star}} + B \cosh{\left(  \frac{C \sigma_2}{\sigma^{\star}}    \right)} + D = 0$$ 
 
-which defines implicitely $\sigma^{\star}$. The parameters $\{A,B,C,D\}$
- may depend on stress tensor and state variable. The derivative of these parameters may be given to be accounted for in the Jacobian matrix. Gurson and GursonTvergaardNeedleman models are particular cases of the GursonTvergaardNeedleman.
- 
+which defines implicitly $\sigma^{\star}$. The parameters $\{A,B,C,D\}$
+ may depend on stress tensor and state variable. The derivative of these parameters may be given to be accounted for in the Jacobian matrix. Gurson and GursonTvergaardNeedleman models are particular cases of the GursonTvergaardNeedleman. The flow direction is:
+
+$$\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} = -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial {\underline{\sigma}}}$$
+
+where $\displaystyle{\left( \frac{\partial S}{\partial \sigma_{\star}} \right)}$ and $\displaystyle{\frac{\partial S}{\partial {\underline{\sigma}}}}$ are:
+
+$$ \frac{\partial S}{\partial \sigma_{\star}} = -2A \frac{\sigma_1^2}{\sigma_{\star}^3} - \frac{BC\sigma_2}{\sigma_{\star}^2}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} $$
+
+$$\begin{aligned}  \frac{\partial S}{\partial {\underline{\sigma}}} &=  \frac{\partial S}{\partial \sigma_1} \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial S}{\partial \sigma_2} \frac{\partial \sigma_2}{\partial \underline{\sigma}} \\ &= \left[2A \frac{\sigma_1}{\sigma_{\star}^2}   \right]\frac{\partial \sigma_1}{\partial \underline{\sigma}} \\ &+ \left[\frac{BC}{\sigma_{\star}}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}   \right]\frac{\partial \sigma_2}{\partial \underline{\sigma}}  \end{aligned} $$
+
 - **UserDefinedGenericCoalescence**
 
 $$ \sigma^{\star} = A \sigma_I$$
 
-where $\sigma_I$ is the maximal principal stress. The parameter $A$  may depend on stress tensor and state variables. The derivative of this parameter may be given to be accounted for in the Jacobian matrix.
+where $\sigma_I$ is the maximal principal stress. The parameter $A$  may depend on stress tensor and state variables. The derivative of this parameter may be given to be accounted for in the Jacobian matrix. The flow direction is:
+
+$$\underline{n} = \frac{\partial \sigma^{\star}}{\partial \underline{\sigma}} = A e_I \otimes e_I$$
+
+where $e_I$ is the eigenvector associated with $\sigma_I$.
 
 ## Porosity evolution
 
@@ -149,7 +181,40 @@ where $\mathcal{F}$ is an user-defined function that may depend on stres and str
 
 ### Numerical implementation
 
-All parameters may depend on external and internal state variables.
+#### Implicit resolution
+
+The system of equations to be solved are:
+
+$$ \begin{aligned} \dot{\epsilon}_{el} + \dot{\epsilon}_p - \dot{\epsilon}_{to} &= 0 \\ \sigma_{\star} - R(p) &= 0 \\ \dot{f} - \dot{f}_{\mathrm{growth}} - \sum_i \dot{f}^i_{\mathrm{nuc}}  &=0  \end{aligned}$$
+
+A semi-implicit method is used to solve these equations according to the variables $\{\Delta \epsilon_{el}, \Delta p, \Delta f \}$:
+
+$$ \begin{aligned} \mathcal{R}_{\Delta \epsilon_{el}} = \Delta \epsilon_{el} + (1 - f -\Delta f) \Delta p \underline{n} - \Delta \epsilon_{to} &= 0 \\ \mathcal{R}_{\Delta p} = \sigma_{\star} - R(p + \Delta p) &= 0 \\ \mathcal{R}_{\Delta f} =  \Delta f - (1 - f -\Delta f)^2 \Delta p \, \mathrm{trace}\left(\underline{n}\right) - \sum_i \Delta f^i_{\mathrm{nuc}}  &=0  \end{aligned}$$
+
+where all quantities are evaluated at $t + \theta \Delta t$. Solving this system using a Newton-Raphson algorithm requires computing the Jacobain matrix:
+
+$$\left[
+  \begin{array}{lll}
+\displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta \underline{\varepsilon}^e}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta f}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta p} }    \\
+ \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \underline{\varepsilon}^e} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p}}      \\
+ \displaystyle{ \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta \underline{\varepsilon}^e}}   & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta }}{\partial \Delta f} }  & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta p}}     \\
+\end{array}
+\right] $$
+
+The following assumptions are made to compute the different terms of the Jacobian matrix:
+
+- The dependence of the material parameters on the state variables are disregarded, unless given explicitly for the user-defined models.
+
+#### Improving the robustness of the numerical integration
+
+Newton-Raphson algorithm may fail finding the solution of the non-linear system of equations, especially when the time step leads to strong increase of the porosity. In order to improve the robustness of the numerical integration, two strategies are used:
+
+- In case of non convergence, the system of equations is solved first assuming a fixed porosity, and upon convergence a second time allowing the porosity to vary.
+
+- If the previous strategy does not lead to convergence, the system of equations is solved first assuming a fixed porosity, and the equation related to porosity is integrated explicitly.
+
+#### Material failure
+
 
 # References
 
