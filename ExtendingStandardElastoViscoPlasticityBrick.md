@@ -99,6 +99,9 @@ do sed -i                                            \
 done
 ~~~~
 
+All those steps are summarized in the following script, which can be
+downloaded [here](scripts/generate.sh):
+
 ~~~~{.bash}
 URL_BASE=https://raw.githubusercontent.com/wiki/thelfer/tfel/
 AUTHOR="Thomas Helfer, Jérémy Hure"
