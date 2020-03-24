@@ -14,9 +14,10 @@ Introducing a new stress criterion in the
 
 We recommend that you use the following template files:
 
-- [`YieldCriterionTemplate.hxx`](cxx/YieldCriterionTemplate.hxx)
-- [`YieldCriterionTemplate.ixx`](cxx/YieldCriterionTemplate.ixx)
-- [`YieldCriterionTest.mfront`](mfront/YieldCriterionTest.mfront)
+- [`StressCriterionTemplate.hxx`](cxx/StressCriterionTemplate.hxx)
+- [`StressCriterionTemplate.ixx`](cxx/StressCriterionTemplate.ixx)
+- [`StressCriterionTest.mfront`](mfront/StressCriterionTest.mfront)
+- [`StressCriterionTest_NumericalJacobian.mfront`](mfront/StressCriterionTest_NumericalJacobian.mfront)
 
 The first file declares:
 
@@ -39,14 +40,58 @@ Implementing a new stress criterion boils down to the following steps:
 - Replace the following strings by the appropriate values as described
   below:
   - `__Author__`
-  - `__Name__`
+  - `__Date__`
   - `__StressCriterionName__`
   - `__STRESS_CRITERION_NAME__`
 - Implement the three previous functions
-- Test your implementation in `MFront`
+- Test your implementation in `MFront` and `MTest` (or your favorite
+  solver).
 
 #### Example of the Green criterion
+
+@green_plasticity_1972
+
+##### Working directory
+
+The `MFront` template files must be copied in the working directory.
+
+The header files `StressCriterionTemplate.hxx` and
+`StressCriterionTemplate.ixx` are placed in a subdirectory called
+`headers/TFEL/Material`.
+
+The working directory is thus organized as follows:
+
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-1.png)
+
+The previous files must be renamed as follows:
+
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-2.png)
+
+This can be done by taping the following commands in the terminal (under
+`LiNuX` or `Mac Os`):
+
+~~~~{.bash}
+$ mv StressCriterionTest.mfront Green1972PerfectPlasticity.mfront
+$ mv StressCriterionTest_NumericalJacobian.mfront Green1972PerfectPlasticity_NumericalJacobian.mfront
+$ mv headers/TFEL/Material/StressCriterionTemplate.hxx headers/TFEL/Material/Green1972StressCriterion.hxx
+$ mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/Green1972StressCriterion.ixx
+~~~~
+
+#### Modifying the template files
+
+In all those files, we now replace 
+
+- `__Author__` by `Thomas Helfer, Jérémy Hure`
+- `__Date__` by `24/03/2019`
+- `__StressCriterionName__` by `Green1972`
+- `__STRESS_CRITERION_NAME__` by `GREEN_1972`
+
+You may use your favourite text-editor to do this or use the following
+command:
+
 
 
 
 ### Extending the `TFELMFront` library
+
+# References

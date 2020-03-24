@@ -1,5 +1,5 @@
 /*!
- * \file   include/TFEL/Material/__StressCriterionName__YieldCriterion.hxx
+ * \file   include/TFEL/Material/__StressCriterionName__StressCriterion.hxx
  * \brief
  * \author __Author__
  * \date   __Date__
@@ -54,8 +54,8 @@ namespace tfel {
      * \brief parameters of the __StressCriterionName__ criterion
      */
     template <typename StressStensor>
-    struct __StressCriterionName__Parameters {
-    };  // end of struct __StressCriterionName__Parameters
+    struct __StressCriterionName__StressCriterionParameters {
+    };  // end of struct __StressCriterionName__StressCriterionParameters
 
     /*!
      * \brief compute the __StressCriterionName__ yield stress
@@ -65,7 +65,7 @@ namespace tfel {
      */
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
-        const StressStensor&, const __StressCriterionName__Parameters&);
+        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
     /*!
      * \brief compute the __StressCriterionName__ yield stress and the its first derivative
      * \tparam StressStensor: type of the stress tensor
@@ -75,8 +75,8 @@ namespace tfel {
     template <typename StressStensor>
     std::tuple<__StressCriterionName__StressType<StressStensor>,
                __StressCriterionName__StressNormalType<StressStensor>>
-    compute__StressCriterionName__StressNormal(const StressStensor&,
-                                                   const __StressCriterionName__Parameters&);
+    compute__StressCriterionName__StressNormal(
+        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
     /*!
      * \brief compute the __StressCriterionName__ yield stress and its first and second
      * derivatives
@@ -89,12 +89,12 @@ namespace tfel {
                __StressCriterionName__StressNormalType<StressStensor>,
                __StressCriterionName__StressSecondDerivativeType<StressStensor>>
     compute__StressCriterionName__StressSecondDerivative(
-        const StressStensor&, const __StressCriterionName__Parameters&);
+        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
 
   }  // end of namespace material
 
 }  // end of namespace tfel
 
-#include "TFEL/Material/__StressCriterionName__YieldCriterion.ixx"
+#include "TFEL/Material/__StressCriterionName__StressCriterion.ixx"
 
 #endif /* LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___HXX */

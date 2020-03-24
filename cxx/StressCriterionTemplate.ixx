@@ -1,5 +1,5 @@
 /*!
- * \file   include/TFEL/Material/__StressCriterionName__YieldCriterion.ixx
+ * \file   include/TFEL/Material/__StressCriterionName__StressCriterion.ixx
  * \brief
  * \author __Author__
  * \date   __Date__
@@ -24,22 +24,25 @@ namespace tfel {
 
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
-        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+        const StressStensor& s,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
+      using stress = __StressCriterionName__StressType<StressStensor>;
       using real = __StressCriterionName__BaseType<StressStensor>;
-      const auto seq = sigmaeq(s);
-      return;
+      return stress{};
     }  // end of compute__StressCriterionName__YieldStress
 
     template <typename StressStensor>
     std::tuple<__StressCriterionName__StressType<StressStensor>,
                __StressCriterionName__StressNormalType<StressStensor>>
     compute__StressCriterionName__StressNormal(
-        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+        const StressStensor& s,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
       constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
       using stress = __StressCriterionName__StressType<StressStensor>;
       using real = __StressCriterionName__BaseType<StressStensor>;
+      using istress = tfel::math::result_type<real, stress, tfel::math::OpDiv>;
       using normal = __StressCriterionName__StressNormalType<StressStensor>;
-      return;
+      return {stress{}, normal{}};
     }  // end of compute__StressCriterionName__StressNormal
 
     template <typename StressStensor>
@@ -47,15 +50,15 @@ namespace tfel {
                __StressCriterionName__StressNormalType<StressStensor>,
                __StressCriterionName__StressSecondDerivativeType<StressStensor>>
     compute__StressCriterionName__StressSecondDerivative(
-        const StressStensor& s, const __StressCriterionName__Parameters<StressStensor>& p) {
+        const StressStensor& s,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
       constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
       using stress = __StressCriterionName__StressType<StressStensor>;
       using real = __StressCriterionName__BaseType<StressStensor>;
       using istress = tfel::math::result_type<real, stress, tfel::math::OpDiv>;
       using normal = __StressCriterionName__StressNormalType<StressStensor>;
-      using second_derivative =
-          __StressCriterionName__StressSecondDerivativeType<StressStensor>;
-      return;
+      using normal_derivative = __StressCriterionName__StressSecondDerivativeType<StressStensor>;
+      return {stress{}, normal{}, normal_derivative{}};
     }  // end of compute__StressCriterionName__SecondDerivative
 
   }  // end of namespace material
