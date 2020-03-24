@@ -89,7 +89,7 @@ In all those files, we now replace
 You may use your favourite text-editor to do this or use the following
 command:
 
-~~~~{.bash}
+~~~~{.sh}
 for f in $(find . -type f);                          \
 do sed -i                                            \
   -e 's|__Author__|Thomas Helfer, Jérémy Hure|g;'    \
@@ -102,7 +102,7 @@ done
 All those steps are summarized in the following script, which can be
 downloaded [here](scripts/generate.sh):
 
-~~~~{.bash}
+~~~~{.sh}
 URL_BASE=https://raw.githubusercontent.com/wiki/thelfer/tfel/
 AUTHOR="Thomas Helfer, Jérémy Hure"
 DATE="24/03/2020"
