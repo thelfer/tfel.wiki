@@ -35,23 +35,26 @@ functions.
 
 Implementing a new stress criterion boils down to the following steps:
 
-- Rename those file to explicitly indicate the name of the stress
+1. Rename those file to explicitly indicate the name of the stress
   criterion.
-- Replace the following strings by the appropriate values as described
+2. Replace the following strings by the appropriate values as described
   below:
   - `__Author__`
   - `__Date__`
   - `__StressCriterionName__`
   - `__STRESS_CRITERION_NAME__`
-- Implement the three previous functions
-- Test your implementation in `MFront` and `MTest` (or your favorite
-  solver).
+3. Implement the three previous functions
+4. Test your implementation in `MFront` and `MTest` (or your favorite
+   solver).
 
-#### Example of the Green criterion
+#### Creating a proper working directory for the example of the Green criterion
 
-@green_plasticity_1972
-
-##### Working directory
+In this paragraph, we detail Steps 1 and 2. for the case of the Green
+criterion (see @green_plasticity_1972) which will be used as an
+illustrative example throughout this document. We describe all those
+steps in details and finally gives a shell script that automates the
+whole process for `LiNuX` users. When providing command line examples,
+we assume that the shell is `bash`.
 
 The `MFront` template files must be copied in the working directory.
 
@@ -77,8 +80,6 @@ $ mv headers/TFEL/Material/StressCriterionTemplate.hxx headers/TFEL/Material/Gre
 $ mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/Green1972StressCriterion.ixx
 ~~~~
 
-#### Modifying the template files
-
 In all those files, we now replace 
 
 - `__Author__` by `Thomas Helfer, Jérémy Hure`
@@ -87,7 +88,7 @@ In all those files, we now replace
 - `__STRESS_CRITERION_NAME__` by `GREEN_1972`
 
 You may use your favourite text-editor to do this or use the following
-command:
+command (for `LiNuX` users) :
 
 ~~~~{.sh}
 for f in $(find . -type f);                          \
@@ -130,6 +131,38 @@ do sed -i                                            \
   -e "s|__STRESS_CRITERION_NAME__|$UPPERCASE_CRITERION|g" $f ; \
 done
 ~~~~
+
+In conclusion, a recommended for starting the development of the a new
+stress criterion is to download the previous script, modify
+appropriately the first lines to match your need and run it.
+
+#### Implementing the Green 1972 stress criterion
+
+In this paragraph, we detail all the steps required to implement the
+Green 1972 stress criterion (see @green_plasticity_1972 for the original
+paper, @fritzen_computational_2013 for the paper that we follow for this
+work). The implementation of a perfect plasticity in pure `MFront` is
+detailed in an entry of the `MFront` gallery:
+
+<http://tfel.sourceforge.net/greenplasticity.html>
+
+In a new directory, we just follow the steps given by the previous paragraph:
+
+~~~~{.sh}
+wget https://raw.githubusercontent.com/wiki/thelfer/tfel/scripts/generate.sh
+chmod +x generate.sh
+./generate.sh
+~~~~
+
+##### Modifying the `Green1972StressCriterionParameters` data structure
+
+
+
+##### Implementing the `computeGreen1972Stress` function
+
+##### Implementing the `computeGreen1972StressNormal` function
+
+##### Implementing the `computeGreen1972StressSecondDerivative` function
 
 ### Extending the `TFELMFront` library
 
