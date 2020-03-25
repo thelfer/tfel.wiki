@@ -158,6 +158,19 @@ In conclusion, a recommended for starting the development of the a new
 stress criterion is to download the previous script, modify
 appropriately the first lines to match your need and run it.
 
+> **Note**
+>
+> At this stage, you shall already be able to verify that the provided
+> `MFront` implementations works as follows:
+>
+> ~~~~{.sh}
+> mfront -I $(pwd)/headers --obuild --interface=generic Green1972PerfectPlasticity.mfront
+> ~~~~
+>
+> Note the `-I $(pwd)/headers` flags which allows `MFront` to find the
+> header files implementing the stress criterion (In `bash`, `$(pwd)`
+> return the current directory).
+
 #### Implementing the Green 1972 stress criterion
 
 In this paragraph, we detail all the steps required to implement the
