@@ -1,3 +1,5 @@
+#! /usr/bin/env bash
+
 URL_BASE=https://raw.githubusercontent.com/wiki/thelfer/tfel/
 AUTHOR="Thomas Helfer, Jérémy Hure"
 DATE="24/03/2020"

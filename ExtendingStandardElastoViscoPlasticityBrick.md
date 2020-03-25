@@ -96,9 +96,12 @@ This can be done by taping the following commands in the terminal (under
 
 ~~~~{.bash}
 $ mv StressCriterionTest.mfront Green1972PerfectPlasticity.mfront
-$ mv StressCriterionTest_NumericalJacobian.mfront Green1972PerfectPlasticity_NumericalJacobian.mfront
-$ mv headers/TFEL/Material/StressCriterionTemplate.hxx headers/TFEL/Material/Green1972StressCriterion.hxx
-$ mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/Green1972StressCriterion.ixx
+$ mv StressCriterionTest_NumericalJacobian.mfront \
+     Green1972PerfectPlasticity_NumericalJacobian.mfront
+$ mv headers/TFEL/Material/StressCriterionTemplate.hxx \
+     headers/TFEL/Material/Green1972StressCriterion.hxx
+$ mv headers/TFEL/Material/StressCriterionTemplate.ixx \
+     headers/TFEL/Material/Green1972StressCriterion.ixx
 ~~~~
 
 In all those files, we now replace 
@@ -139,9 +142,12 @@ wget $URL_BASE/mfront/StressCriterionTest.mfront
 wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront
 
 mv StressCriterionTest.mfront ${CRITERION}PerfectPlasticity.mfront
-mv StressCriterionTest_NumericalJacobian.mfront ${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
-mv headers/TFEL/Material/StressCriterionTemplate.hxx headers/TFEL/Material/${CRITERION}StressCriterion.hxx
-mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/${CRITERION}StressCriterion.ixx
+mv StressCriterionTest_NumericalJacobian.mfront \
+   ${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
+mv headers/TFEL/Material/StressCriterionTemplate.hxx \
+   headers/TFEL/Material/${CRITERION}StressCriterion.hxx
+mv headers/TFEL/Material/StressCriterionTemplate.ixx \
+   headers/TFEL/Material/${CRITERION}StressCriterion.ixx
 
 # replace template values
 for f in $(find . -type f);                          \
@@ -163,7 +169,9 @@ appropriately the first lines to match your need and run it.
 > `MFront` implementations barely compiles by typing:
 >
 > ~~~~{.sh}
-> mfront -I $(pwd)/headers --obuild --interface=generic Green1972PerfectPlasticity.mfront
+> mfront -I $(pwd)/headers --obuild \
+>        --interface=generic        \
+>        Green1972PerfectPlasticity.mfront
 > ~~~~
 >
 > Note the `-I $(pwd)/headers` flags which allows `MFront` to find the
@@ -201,14 +209,14 @@ chmod +x generate.sh
 ##### Modifying the `Green1972StressCriterionParameters` data structure
 
 The `Green1972StressCriterionParameters` data structure, declared in
-`headers/TFEL/Material/Green1972StressCriterion.hxx`, must contain the
+`Green1972StressCriterion.hxx`, must contain the
 values of the \(F\) and \(G\) material parameters. The implementation
 will also require the definition of a threshold for the equivalent
 stress, as details in the computation of the normal.
 
 We modify it as follows:
 
-~~~~{.c++}
+~~~~{.cxx}
 template <typename StressStensor>
 struct Green1972StressCriterionParameters {
   //! a simple alias
@@ -225,9 +233,9 @@ struct Green1972StressCriterionParameters {
 ~~~~
 
 The output stream operator must now be implemented in the
-`headers/TFEL/Material/Green1972StressCriterion.ixx` file:
+`Green1972StressCriterion.ixx` file:
 
-~~~~{.c++}
+~~~~{.cxx}
 template <typename StressStensor>
 std::ostream &operator<<(std::ostream &os,
                          const Green1972StressCriterionParameters<StressStensor> &p) {
@@ -241,12 +249,12 @@ This operator is useful when compiling `MFront` files in `debug` mode.
 ##### Implementing the `computeGreen1972Stress` function
 
 The `computeGreen1972Stress` function is implemented in the
-`headers/TFEL/Material/Green1972StressCriterion.ixx` file.
+`Green1972StressCriterion.ixx` file.
 
 Following the definition of the equivalent stress, this implementation
 is straightforward:
 
-~~~~{.c++}
+~~~~{.cxx}
 template <typename StressStensor>
 Green1972StressType<StressStensor> computeGreen1972Stress(
     const StressStensor& sig,
@@ -277,7 +285,7 @@ may lead to numerical troubles. To avoid those issues, a numerical
 threshold is introduced in the computation of the inverse in our
 implementation:
 
-~~~~{.c++}
+~~~~{.cxx}
 template <typename StressStensor>
 std::tuple<Green1972StressType<StressStensor>,
            Green1972StressNormalType<StressStensor>>
@@ -318,7 +326,7 @@ The expression of the derivative of the normal is:
 The implementation of the `computeGreen1972StressSecondDerivative`
 function is then:
 
-~~~~{.c++}
+~~~~{.cxx}
 template <typename StressStensor>
 std::tuple<Green1972StressType<StressStensor>,
            Green1972StressNormalType<StressStensor>,
@@ -354,7 +362,7 @@ missing.
 
 First, we define two parameters called `F` and `C`:
 
-~~~~{.c++}
+~~~~{.cxx}
 @Parameter C = 0.8;
 C.setEntryName("GreenYieldCriterion_C");
 @Parameter F = 0.2;
@@ -364,7 +372,7 @@ F.setEntryName("GreenYieldCriterion_F");
 And then we use two parameters to initialize the parameters of the yield
 criterion in the `@InitLocalVariables` block:
 
-~~~~{.c++}
+~~~~{.cxx}
 @InitLocalVariables {
   // initialize the parameters from the material properties
   params.F = F;
@@ -379,12 +387,14 @@ At this stage, your implementations are fully functional and can be
 compiled with:
 
 ~~~~{.sh}
-$ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront Green1972PerfectPlasticity_NumericalJacobian.mfront --debug
+$ mfront -I $(pwd)/headers --obuild --interface=generic \
+         Green1972PerfectPlasticity.mfront              \
+         Green1972PerfectPlasticity_NumericalJacobian.mfront
 ~~~~
 
 One may test it under a simple tensile test:
 
-~~~~{.c++}
+~~~~{.cxx}
 @Author Thomas HELFER;
 @Date   25/03/2020;
 @Description{
@@ -423,20 +433,32 @@ This test allows checking that:
 - The results are correct.
 - The jacobian of the implicit system is properly computed. One may
   check its value against a numerical jacobian as follows:
-  ~~~~{.bash} 
-  $ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront --@CompareToNumericalJacobian=true --@PerturbationValueForNumericalJacobianComputation=1.e-8
-  ~~~~
+
+~~~~{.bash} 
+$ mfront -I $(pwd)/headers --obuild --interface=generic \
+         Green1972PerfectPlasticity.mfront              \
+         --@CompareToNumericalJacobian=true             \
+         --@PerturbationValueForNumericalJacobianComputation=1.e-8
+~~~~
+
 - The convergence of the implicit algorithm is quadratic (one may
   compile the `MFront` file using the `--debug` flag as follows:
-  ~~~~{.bash} 
-  $ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront --debug
-  ~~~~
+
+~~~~{.bash} 
+$ mfront -I $(pwd)/headers --obuild --interface=generic \
+         Green1972PerfectPlasticity.mfront --debug
+~~~~
+
 - The convergence of `MTest` is quadratic, i.e. that the consistent
   tangent operator is correct (this is just another way of checking if
   the jacobian of the implicit system is correct):
-  ~~~~{.bash}
-  $ mtest Green1972PerfectPlasticity.mtest --@CompareToNumericalTangentOperator=true --@NumericalTangentOperatorPerturbationValue=1.e-8
-  ~~~~
+
+~~~~{.bash}
+$ mtest Green1972PerfectPlasticity.mtest                   \
+        --@CompareToNumericalTangentOperator=true          \
+        --@NumericalTangentOperatorPerturbationValue=1.e-8 \
+        --@TangentOperatorComparisonCriterium=1
+~~~~
 
 ##### Integration your developments in `TFEL`
 
