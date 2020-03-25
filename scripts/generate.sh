@@ -21,8 +21,8 @@ mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/${CRI
 # replace template values
 for f in $(find . -type f);                          \
 do sed -i                                            \
-  -e "s|Thomas Helfer, Jérémy Hure|$AUTHOR|g;"    \
-  -e "s|24/03/2020|$DATE|g;"                      \
-  -e "s|Green1972|$CRITERION|g;"        \
-  -e "s|GREEN_1972|$UPPERCASE_CRITERION|g" $f ; \
+  -e "s|__Author__|$AUTHOR|g;"    \
+  -e "s|__Date__|$DATE|g;"                      \
+  -e "s|__StressCriterionName__|$CRITERION|g;"        \
+  -e "s|__STRESS_CRITERION_NAME__|$UPPERCASE_CRITERION|g" $f ; \
 done
