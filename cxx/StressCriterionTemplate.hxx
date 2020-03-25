@@ -77,34 +77,43 @@ namespace tfel {
      * \tparam StressStensor: type of the stress tensor
      * \param[in] sig: stress tensor
      * \param[in] p: parameters
+     * \param[in] seps: threshold for the equivalent stress.
      */
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
-        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
+        const StressStensor&,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>&,
+        const __StressCriterionName__StressType<StressStensor>);
     /*!
      * \brief compute the __StressCriterionName__ yield stress and the its first derivative
      * \tparam StressStensor: type of the stress tensor
      * \param[in] sig: stress tensor
      * \param[in] p: parameters
+     * \param[in] seps: threshold for the equivalent stress.
      */
     template <typename StressStensor>
     std::tuple<__StressCriterionName__StressType<StressStensor>,
                __StressCriterionName__StressNormalType<StressStensor>>
     compute__StressCriterionName__StressNormal(
-        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
+        const StressStensor&,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>&,
+        const __StressCriterionName__StressType<StressStensor>);
     /*!
      * \brief compute the __StressCriterionName__ yield stress and its first and second
      * derivatives
      * \tparam StressStensor: type of the stress tensor
      * \param[in] sig: stress tensor
      * \param[in] p: parameters
+     * \param[in] seps: threshold for the equivalent stress.
      */
     template <typename StressStensor>
     std::tuple<__StressCriterionName__StressType<StressStensor>,
                __StressCriterionName__StressNormalType<StressStensor>,
                __StressCriterionName__StressSecondDerivativeType<StressStensor>>
     compute__StressCriterionName__StressSecondDerivative(
-        const StressStensor&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
+        const StressStensor&,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>&,
+        const __StressCriterionName__StressType<StressStensor>);
 
   }  // end of namespace material
 

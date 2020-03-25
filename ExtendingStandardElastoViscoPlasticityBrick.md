@@ -210,9 +210,7 @@ chmod +x generate.sh
 
 The `Green1972StressCriterionParameters` data structure, declared in
 `Green1972StressCriterion.hxx`, must contain the
-values of the \(F\) and \(G\) material parameters. The implementation
-will also require the definition of a threshold for the equivalent
-stress, as details in the computation of the normal.
+values of the \(F\) and \(G\) material parameters.
 
 We modify it as follows:
 
@@ -227,8 +225,6 @@ struct Green1972StressCriterionParameters {
   real F;
   //! \brief \f$C\f$ material property
   real C;
-  //! \brief numerical criterion.
-  stress seps;
 };  // end of struct Green1972StressCriterionParameters
 ~~~~
 
@@ -239,7 +235,7 @@ The output stream operator must now be implemented in the
 template <typename StressStensor>
 std::ostream &operator<<(std::ostream &os,
                          const Green1972StressCriterionParameters<StressStensor> &p) {
-  os << "{F: " << p.F << ", C: " << p.C << ", seps: " << p.seps << "}";
+  os << "{F: " << p.F << ", C: " << p.C << "}";
   return os;
 } // end of operator<<
 ~~~~
@@ -258,7 +254,8 @@ is straightforward:
 template <typename StressStensor>
 Green1972StressType<StressStensor> computeGreen1972Stress(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p) {
+    const Green1972StressCriterionParameters<StressStensor>& p,
+    const Green1972StressCriterionStressType<StressStensor> seps) {
   const auto s  = deviator(sig);
   const auto tr = trace(sig);
   return std::sqrt(3 * (p.C) * (s | s) / 2 + //
@@ -291,13 +288,14 @@ std::tuple<Green1972StressType<StressStensor>,
            Green1972StressNormalType<StressStensor>>
 computeGreen1972StressNormal(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p) {
+    const Green1972StressCriterionParameters<StressStensor>& p,
+    const Green1972StressCriterionStressType<StressStensor> seps) {
   constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
   const auto s = deviator(sig);
   const auto tr = trace(sig);
   const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
                              (p.F) * tr * tr);
-  const auto iseq = 1 / (std::max(seq, p.seps));
+  const auto iseq = 1 / (std::max(seq, seps));
   const auto n = eval(iseq * ((3 * (p.C)) / 2 * s + //
                               (p.F) * tr * id));
   return {seq, n};
@@ -333,7 +331,8 @@ std::tuple<Green1972StressType<StressStensor>,
            Green1972StressSecondDerivativeType<StressStensor>>
 computeGreen1972StressSecondDerivative(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p) {
+    const Green1972StressCriterionParameters<StressStensor>& p,
+    const Green1972StressCriterionStressType<StressStensor> seps) {
   // a simple alias to the underlying numeric type
   using real = Green1972BaseType<StressStensor>;
   // space dimension deduced from the type of the stress tensor
@@ -344,7 +343,7 @@ computeGreen1972StressSecondDerivative(
   const auto tr = trace(sig);
   const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
                              (p.F) * tr * tr);
-  const auto iseq = 1 / (std::max(seq, p.seps));
+  const auto iseq = 1 / (std::max(seq, seps));
   const auto n = iseq * (3 * (p.C) * s / 2 + //
                          (p.F) * tr * id);
   const auto dn =
