@@ -14,7 +14,7 @@
 @ModellingHypotheses {".+"};
 @Brick StandardElasticity;
 
-@Algorithm NewtonRapson_NumericalJacobian;
+@Algorithm NewtonRaphson_NumericalJacobian;
 @Epsilon 1.e-14;
 @PerturbationValueForNumericalJacobianComputation 1.e-8;
 
@@ -45,11 +45,11 @@ p.setGlossaryName("EquivalentPlasticStrain");
     return true;
   }
 #if __cplusplus >= 201703L
-  const auto[seq, n] = compute__StressCriterionName__StressFirstDerivative(sig, params);
+  const auto[seq, n] = compute__StressCriterionName__StressStressNormal(sig, params);
 #else
   auto seq = stress{};
   auto n = __StressCriterionName__StressNormalType<StressStensor>{};
-  std::tie(seq, n) = compute__StressCriterionName__FirstSecondDerivative(sig, params);
+  std::tie(seq, n) = compute__StressCriterionName__StressNormal(sig, params);
 #endif
   // plasticity
   fp = (seq - R0) / young;

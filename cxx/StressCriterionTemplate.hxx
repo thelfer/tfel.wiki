@@ -14,6 +14,7 @@
 #ifndef LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___HXX
 #define LIB_TFEL_MATERIAL___STRESS_CRITERION_NAME___HXX
 
+#include <iosfwd>
 #include "TFEL/Math/stensor.hxx"
 #include "TFEL/Math/st2tost2.hxx"
 
@@ -61,6 +62,15 @@ namespace tfel {
       using real = __StressCriterionName__BaseType<StressStensor>;
 
     };  // end of struct __StressCriterionName__StressCriterionParameters
+
+    /*!
+     * \brief output operator
+     * \param[out] os: output stream
+     * \param[in] p: parameters
+     */
+    template <typename StressStensor>
+    std::ostream& operator<<(
+        std::ostream&, const __StressCriterionName__StressCriterionParameters<StressStensor>&);
 
     /*!
      * \brief compute the __StressCriterionName__ yield stress

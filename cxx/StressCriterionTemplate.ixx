@@ -16,11 +16,19 @@
 
 #include <cmath>
 #include <tuple>
+#include <ostream>
 #include <algorithm>
 
 namespace tfel {
 
   namespace material {
+
+    template <typename StressStensor>
+    std::ostream& operator<<(
+        std::ostream& os,
+        const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
+      return os;
+    }  // end of operator <<
 
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(

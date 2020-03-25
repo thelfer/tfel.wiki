@@ -51,10 +51,10 @@ p.setGlossaryName("EquivalentPlasticStrain");
 #endif
   // plasticity
   fp = (seq - R0) / young;
-  dfp_ddp = 0;
+  dfp_ddp = (seq < params.seps) ? 1 : 0;
   dfp_ddeel = theta * (n | D) / young;
   // equation associated with the split of the strain
   feel += dp * n;
-  dfeel_ddeel = theta * dp * dn * D;
+  dfeel_ddeel += theta * dp * dn * D;
   dfeel_ddp = n;
 }

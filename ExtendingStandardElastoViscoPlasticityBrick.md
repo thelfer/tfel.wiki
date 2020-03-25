@@ -1,5 +1,3 @@
-# Extending the `StandardElastoViscoPlasticity` brick
-
 \newcommand{\bts}[1]{{\left.#1\right|_{t}}}
 \newcommand{\mts}[1]{{\left.#1\right|_{t+\theta\,\Delta\,t}}}
 \newcommand{\ets}[1]{{\left.#1\right|_{t+\Delta\,t}}}
@@ -15,12 +13,13 @@
 \newcommand{\tdepsilonp}{\tenseur{\dot{\varepsilon}}^{\mathrm{p}}}
 \newcommand{\tsigma}{\underline{\sigma}}
 \newcommand{\sigmaeq}{\sigma_{\mathrm{eq}}}
-\newcommand{\trace}[1]{{\mathrm{tr}\paren{#1}}}
 \newcommand{\Frac}[2]{{{\displaystyle \frac{\displaystyle #1}{\displaystyle #2}}}}
 \newcommand{\deriv}[2]{{\displaystyle \frac{\displaystyle \partial #1}{\displaystyle \partial #2}}}
 \newcommand{\sderiv}[2]{{\displaystyle \frac{\displaystyle \partial^{2} #1}{\displaystyle \partial #2^{2}}}}
 \newcommand{\dtot}{{{\mathrm{d}}}}
 \newcommand{\paren}[1]{{\left(#1\right)}}
+
+# Extending the `StandardElastoViscoPlasticity` brick
 
 ## Adding a stress criterion
 
@@ -217,13 +216,27 @@ struct Green1972StressCriterionParameters {
   //! a simple alias
   using real = Green1972BaseType<StressStensor>;
   //! \brief \f$F\f$ material property
-  real G;
+  real F;
   //! \brief \f$C\f$ material property
   real C;
   //! \brief numerical criterion.
   stress seps;
 };  // end of struct Green1972StressCriterionParameters
 ~~~~
+
+The output stream operator must now be implemented in the
+`headers/TFEL/Material/Green1972StressCriterion.ixx` file:
+
+~~~~{.c++}
+template <typename StressStensor>
+std::ostream &operator<<(std::ostream &os,
+                         const Green1972StressCriterionParameters<StressStensor> &p) {
+  os << "{F: " << p.F << ", C: " << p.C << ", seps: " << p.seps << "}";
+  return os;
+} // end of operator<<
+~~~~
+
+This operator is useful when compiling `MFront` files in `debug` mode.
 
 ##### Implementing the `computeGreen1972Stress` function
 
@@ -233,7 +246,7 @@ The `computeGreen1972Stress` function is implemented in the
 Following the definition of the equivalent stress, this implementation
 is straightforward:
 
-~~~~{.cxx}
+~~~~{.c++}
 template <typename StressStensor>
 Green1972StressType<StressStensor> computeGreen1972Stress(
     const StressStensor& sig,
@@ -264,28 +277,171 @@ may lead to numerical troubles. To avoid those issues, a numerical
 threshold is introduced in the computation of the inverse in our
 implementation:
 
-~~~~{.cxx}
+~~~~{.c++}
 template <typename StressStensor>
 std::tuple<Green1972StressType<StressStensor>,
            Green1972StressNormalType<StressStensor>>
 computeGreen1972StressNormal(
     const StressStensor& sig,
     const Green1972StressCriterionParameters<StressStensor>& p) {
+  constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
   const auto s = deviator(sig);
   const auto tr = trace(sig);
   const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
-                             F * tr * tr);
-  const auto iseq = 1 / (std::max(seq, seps));
+                             (p.F) * tr * tr);
+  const auto iseq = 1 / (std::max(seq, p.seps));
   const auto n = eval(iseq * ((3 * (p.C)) / 2 * s + //
-                              F * tr * id));
+                              (p.F) * tr * id));
   return {seq, n};
 }  // end of computeGreen1972StressNormal
 ~~~~
 
-
+> **Note**
+>
+> At this stage, the `MFront` implementation based on a numerical
+> jacobian could be fully functional if one modifies the
+> `@InitLocalVarialbes` block to initialize the parameters of
+> stress criterion.
 
 ##### Implementing the `computeGreen1972StressSecondDerivative` function
 
+This function computes the equivalent stress, its normal and the
+derivative of the normal (i.e. the second derivative of the equivalent
+stress).
+
+The expression of the derivative of the normal is:
+
+\[
+\deriv{\tenseur{n}}{\sigma}=\Frac{1}{\sigmaeq}\,\paren{\Frac{3}{2}\,C\,\,\tenseurq{I}+\paren{F-\paren{\Frac{C}{2}}}\,\tenseur{I}\,\otimes\,\tenseur{I}-\tenseur{n}\,\otimes\,\tenseur{n}}
+\]
+
+The implementation of the `computeGreen1972StressSecondDerivative`
+function is then:
+
+~~~~{.c++}
+template <typename StressStensor>
+std::tuple<Green1972StressType<StressStensor>,
+           Green1972StressNormalType<StressStensor>,
+           Green1972StressSecondDerivativeType<StressStensor>>
+computeGreen1972StressSecondDerivative(
+    const StressStensor& sig,
+    const Green1972StressCriterionParameters<StressStensor>& p) {
+  // a simple alias to the underlying numeric type
+  using real = Green1972BaseType<StressStensor>;
+  // space dimension deduced from the type of the stress tensor
+  constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;                           
+  constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
+  constexpr const auto id4 = tfel::math::st2tost2<N,real>::Id();
+  const auto s = deviator(sig);
+  const auto tr = trace(sig);
+  const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
+                             (p.F) * tr * tr);
+  const auto iseq = 1 / (std::max(seq, p.seps));
+  const auto n = iseq * (3 * (p.C) * s / 2 + //
+                         (p.F) * tr * id);
+  const auto dn =
+      ((3 * p.C / 2) * id4 + (p.F - p.C / 2) * (id ^ id) - (n ^ n)) *
+      iseq;
+  return {seq, n, dn};
+}  // end of computeGreen1972SecondDerivative
+~~~~
+
+##### Modifying the `MFront` implementations
+
+At this stage, the provided `MFront` implementations are almost working.
+Only the initializations of the parameters of the yield criterion is
+missing.
+
+First, we define two parameters called `F` and `C`:
+
+~~~~{.c++}
+@Parameter C = 0.8;
+C.setEntryName("GreenYieldCriterion_C");
+@Parameter F = 0.2;
+F.setEntryName("GreenYieldCriterion_F");
+~~~~
+
+And then we use two parameters to initialize the parameters of the yield
+criterion in the `@InitLocalVariables` block:
+
+~~~~{.c++}
+@InitLocalVariables {
+  // initialize the parameters from the material properties
+  params.F = F;
+  params.C = C;
+  params.seps = real(1e-12) * young;
+  ...
+~~~~
+
+##### Testing
+
+At this stage, your implementations are fully functional and can be
+compiled with:
+
+~~~~{.sh}
+$ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront Green1972PerfectPlasticity_NumericalJacobian.mfront --debug
+~~~~
+
+One may test it under a simple tensile test:
+
+~~~~{.c++}
+@Author Thomas HELFER;
+@Date   25/03/2020;
+@Description{
+  A simple tensile test to check the implementation
+  of a perfect plastic behaviour based of the Green
+  criterion.
+};
+
+@MaximumNumberOfSubSteps 1;
+@Behaviour<generic> 'src/libBehaviour.so' 'Green1972PerfectPlasticity';
+
+// external state variables
+@ExternalStateVariable 'Temperature' 293.15;
+
+@ImposedStrain 'EXX' {
+  0 : 0, 1 : 1.e-2
+};
+
+@Times{0, 1 in 10};
+~~~~
+
+> **Note**
+>
+> The numerical jacobian version fails with this step at the first time step
+> because the jacobian is singular when the stress tensor is null in
+> perfect plasticity, which happens in the first time step.
+>
+> The implementation of the behaviour with analytic jacobian has a little trick
+> in the definition of the `df_ddp` block to avoid this discrepancy.
+>
+> In the numerical jacobian case, one solution is to add a small time step at
+> the beginning, while still is the elastic domain.
+
+This test allows checking that:
+
+- The results are correct.
+- The jacobian of the implicit system is properly computed. One may
+  check its value against a numerical jacobian as follows:
+  ~~~~{.bash} 
+  $ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront --@CompareToNumericalJacobian=true --@PerturbationValueForNumericalJacobianComputation=1.e-8
+  ~~~~
+- The convergence of the implicit algorithm is quadratic (one may
+  compile the `MFront` file using the `--debug` flag as follows:
+  ~~~~{.bash} 
+  $ mfront -I $(pwd)/headers --obuild --interface=generic  Green1972PerfectPlasticity.mfront --debug
+  ~~~~
+- The convergence of `MTest` is quadratic, i.e. that the consistent
+  tangent operator is correct (this is just another way of checking if
+  the jacobian of the implicit system is correct):
+  ~~~~{.bash}
+  $ mtest Green1972PerfectPlasticity.mtest --@CompareToNumericalTangentOperator=true --@NumericalTangentOperatorPerturbationValue=1.e-8
+  ~~~~
+
+##### Integration your developments in `TFEL`
+
 ### Extending the `TFELMFront` library
+
+
 
 # References
