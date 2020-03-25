@@ -376,7 +376,6 @@ criterion in the `@InitLocalVariables` block:
   // initialize the parameters from the material properties
   params.F = F;
   params.C = C;
-  params.seps = real(1e-12) * young;
   ...
 ~~~~
 
