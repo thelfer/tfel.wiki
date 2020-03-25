@@ -33,7 +33,8 @@ namespace tfel {
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
         const StressStensor& sig,
-        const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
+        const __StressCriterionName__StressCriterionParameters<StressStensor>& p,
+        const __StressCriterionName__StressType<StressStensor> seps) {
       using stress = __StressCriterionName__StressType<StressStensor>;
       using real = __StressCriterionName__BaseType<StressStensor>;
       return stress{};
