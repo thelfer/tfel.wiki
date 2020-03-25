@@ -1,5 +1,27 @@
 # Extending the `StandardElastoViscoPlasticity` brick
 
+\newcommand{\bts}[1]{{\left.#1\right|_{t}}}
+\newcommand{\mts}[1]{{\left.#1\right|_{t+\theta\,\Delta\,t}}}
+\newcommand{\ets}[1]{{\left.#1\right|_{t+\Delta\,t}}}
+\newcommand{\trace}[1]{{\mathrm{tr}\paren{#1}}}
+\newcommand{\tenseur}[1]{\underline{#1}}
+\newcommand{\tenseurq}[1]{\underline{\underline{\mathbf{#1}}}}
+\newcommand{\tns}[1]{{\underset{\tilde{}}{\mathbf{#1}}}}
+\newcommand{\transpose}[1]{{#1^{\mathop{T}}}}
+
+\newcommand{\tepsilonto}{\tenseur{\varepsilon}^{\mathrm{to}}}
+\newcommand{\tepsilonel}{\tenseur{\varepsilon}^{\mathrm{el}}}
+\newcommand{\tepsilonp}{\tenseur{\varepsilon}^{\mathrm{p}}}
+\newcommand{\tdepsilonp}{\tenseur{\dot{\varepsilon}}^{\mathrm{p}}}
+\newcommand{\tsigma}{\underline{\sigma}}
+\newcommand{\sigmaeq}{\sigma_{\mathrm{eq}}}
+\newcommand{\trace}[1]{{\mathrm{tr}\paren{#1}}}
+\newcommand{\Frac}[2]{{{\displaystyle \frac{\displaystyle #1}{\displaystyle #2}}}}
+\newcommand{\deriv}[2]{{\displaystyle \frac{\displaystyle \partial #1}{\displaystyle \partial #2}}}
+\newcommand{\sderiv}[2]{{\displaystyle \frac{\displaystyle \partial^{2} #1}{\displaystyle \partial #2^{2}}}}
+\newcommand{\dtot}{{{\mathrm{d}}}}
+\newcommand{\paren}[1]{{\left(#1\right)}}
+
 ## Adding a stress criterion
 
 Introducing a new stress criterion in the
@@ -141,8 +163,16 @@ appropriately the first lines to match your need and run it.
 In this paragraph, we detail all the steps required to implement the
 Green 1972 stress criterion (see @green_plasticity_1972 for the original
 paper, @fritzen_computational_2013 for the paper that we follow for this
-work). The implementation of a perfect plasticity in pure `MFront` is
-detailed in an entry of the `MFront` gallery:
+work).
+
+The green stress criterion is defined by:
+
+\[
+\sigmaeq=\sqrt{\Frac{3}{2}\,C\,\tenseur{s}\,\colon\,\tenseur{s}+F\,\trace{\tsigma}^{2}}
+\]
+
+The implementation of a perfect plasticity in pure `MFront` is detailed
+in an entry of the `MFront` gallery:
 
 <http://tfel.sourceforge.net/greenplasticity.html>
 

@@ -55,6 +55,11 @@ namespace tfel {
      */
     template <typename StressStensor>
     struct __StressCriterionName__StressCriterionParameters {
+      //! a simple alias
+      using stress = __StressCriterionName__StressType<StressStensor>;
+      //! a simple alias
+      using real = __StressCriterionName__BaseType<StressStensor>;
+
     };  // end of struct __StressCriterionName__StressCriterionParameters
 
     /*!
