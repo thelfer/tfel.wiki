@@ -24,7 +24,7 @@ namespace tfel {
 
     template <typename StressStensor>
     __StressCriterionName__StressType<StressStensor> compute__StressCriterionName__Stress(
-        const StressStensor& s,
+        const StressStensor& sig,
         const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
       using stress = __StressCriterionName__StressType<StressStensor>;
       using real = __StressCriterionName__BaseType<StressStensor>;
@@ -35,7 +35,7 @@ namespace tfel {
     std::tuple<__StressCriterionName__StressType<StressStensor>,
                __StressCriterionName__StressNormalType<StressStensor>>
     compute__StressCriterionName__StressNormal(
-        const StressStensor& s,
+        const StressStensor& sig,
         const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
       constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
       using stress = __StressCriterionName__StressType<StressStensor>;
@@ -50,7 +50,7 @@ namespace tfel {
                __StressCriterionName__StressNormalType<StressStensor>,
                __StressCriterionName__StressSecondDerivativeType<StressStensor>>
     compute__StressCriterionName__StressSecondDerivative(
-        const StressStensor& s,
+        const StressStensor& sig,
         const __StressCriterionName__StressCriterionParameters<StressStensor>& p) {
       constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
       using stress = __StressCriterionName__StressType<StressStensor>;

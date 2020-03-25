@@ -161,7 +161,7 @@ appropriately the first lines to match your need and run it.
 > **Note**
 >
 > At this stage, you shall already be able to verify that the provided
-> `MFront` implementations works as follows:
+> `MFront` implementations barely compiles by typing:
 >
 > ~~~~{.sh}
 > mfront -I $(pwd)/headers --obuild --interface=generic Green1972PerfectPlasticity.mfront
@@ -184,6 +184,8 @@ The green stress criterion is defined by:
 \sigmaeq=\sqrt{\Frac{3}{2}\,C\,\tenseur{s}\,\colon\,\tenseur{s}+F\,\trace{\tsigma}^{2}}
 \]
 
+where \(C\) and \(F\) are two material properties.
+
 The implementation of a perfect plasticity in pure `MFront` is detailed
 in an entry of the `MFront` gallery:
 
@@ -199,11 +201,88 @@ chmod +x generate.sh
 
 ##### Modifying the `Green1972StressCriterionParameters` data structure
 
+The `Green1972StressCriterionParameters` data structure, declared in
+`headers/TFEL/Material/Green1972StressCriterion.hxx`, must contain the
+values of the \(F\) and \(G\) material parameters. The implementation
+will also require the definition of a threshold for the equivalent
+stress, as details in the computation of the normal.
 
+We modify it as follows:
+
+~~~~{.c++}
+template <typename StressStensor>
+struct Green1972StressCriterionParameters {
+  //! a simple alias
+  using stress = Green1972StressType<StressStensor>;
+  //! a simple alias
+  using real = Green1972BaseType<StressStensor>;
+  //! \brief \f$F\f$ material property
+  real G;
+  //! \brief \f$C\f$ material property
+  real C;
+  //! \brief numerical criterion.
+  stress seps;
+};  // end of struct Green1972StressCriterionParameters
+~~~~
 
 ##### Implementing the `computeGreen1972Stress` function
 
+The `computeGreen1972Stress` function is implemented in the
+`headers/TFEL/Material/Green1972StressCriterion.ixx` file.
+
+Following the definition of the equivalent stress, this implementation
+is straightforward:
+
+~~~~{.cxx}
+template <typename StressStensor>
+Green1972StressType<StressStensor> computeGreen1972Stress(
+    const StressStensor& sig,
+    const Green1972StressCriterionParameters<StressStensor>& p) {
+  const auto s  = deviator(sig);
+  const auto tr = trace(sig);
+  return std::sqrt(3 * (p.C) * (s | s) / 2 + //
+                   (p.F) * tr * tr);
+}  // end of computeGreen1972YieldStress
+~~~~
+
+> **Note**
+>
+> It is worth trying to recompile the `MFront` file at this stage to see
+> if one did not introduce any error in the `C++` code.
+
 ##### Implementing the `computeGreen1972StressNormal` function
+
+This function computes the equivalent stress and its normal. The
+expression of the normal is:
+
+\[
+\tenseur{n} = \deriv{f}{\tsigma} = \Frac{1}{\sigmaeq}\,\paren{\Frac{3}{2}\,C\,\tenseur{s}+F\,\trace{\tsigma}\,\tenseur{I}}
+\]
+
+This expression introduces the inverse of the equivalent stress which
+may lead to numerical troubles. To avoid those issues, a numerical
+threshold is introduced in the computation of the inverse in our
+implementation:
+
+~~~~{.cxx}
+template <typename StressStensor>
+std::tuple<Green1972StressType<StressStensor>,
+           Green1972StressNormalType<StressStensor>>
+computeGreen1972StressNormal(
+    const StressStensor& sig,
+    const Green1972StressCriterionParameters<StressStensor>& p) {
+  const auto s = deviator(sig);
+  const auto tr = trace(sig);
+  const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
+                             F * tr * tr);
+  const auto iseq = 1 / (std::max(seq, seps));
+  const auto n = eval(iseq * ((3 * (p.C)) / 2 * s + //
+                              F * tr * id));
+  return {seq, n};
+}  // end of computeGreen1972StressNormal
+~~~~
+
+
 
 ##### Implementing the `computeGreen1972StressSecondDerivative` function
 

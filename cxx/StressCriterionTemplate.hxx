@@ -65,7 +65,7 @@ namespace tfel {
     /*!
      * \brief compute the __StressCriterionName__ yield stress
      * \tparam StressStensor: type of the stress tensor
-     * \param[in] s: stress tensor
+     * \param[in] sig: stress tensor
      * \param[in] p: parameters
      */
     template <typename StressStensor>
@@ -74,7 +74,7 @@ namespace tfel {
     /*!
      * \brief compute the __StressCriterionName__ yield stress and the its first derivative
      * \tparam StressStensor: type of the stress tensor
-     * \param[in] s: stress tensor
+     * \param[in] sig: stress tensor
      * \param[in] p: parameters
      */
     template <typename StressStensor>
@@ -86,7 +86,7 @@ namespace tfel {
      * \brief compute the __StressCriterionName__ yield stress and its first and second
      * derivatives
      * \tparam StressStensor: type of the stress tensor
-     * \param[in] s: stress tensor
+     * \param[in] sig: stress tensor
      * \param[in] p: parameters
      */
     template <typename StressStensor>
