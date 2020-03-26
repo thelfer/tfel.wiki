@@ -85,10 +85,6 @@ The header files `StressCriterionTemplate.hxx` and
 The `MFront` template files must be copied in the working directory and
 renamed appropriatly.
 
-The previous files must be renamed as follows:
-
-![](img/ExtendingStandardElastoViscoPlasticityBrick-tree.png)
-
 This can be done by taping the following commands in the terminal (under
 `LiNuX` or `Mac Os`):
 
@@ -107,7 +103,7 @@ $ mv StressCriterionTemplate.ixx \
 
 The working directory is thus organized as follows:
 
-![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-1.png)
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree.png)
 
 In all those files, we now replace 
 
