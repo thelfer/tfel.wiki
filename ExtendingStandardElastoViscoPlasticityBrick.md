@@ -126,7 +126,7 @@ done
 ~~~~
 
 All those steps are summarized in the following script, which can be
-downloaded [here](scripts/generate.sh):
+downloaded [here](scripts/generate.sh).
 
 In conclusion, a recommended for starting the development of the a new
 stress criterion is to download the previous script, modify
@@ -383,9 +383,10 @@ One may test it under a simple tensile test:
 
 > **Note**
 >
-> The numerical jacobian version fails with this step at the first time step
-> because the jacobian is singular when the stress tensor is null in
-> perfect plasticity, which happens in the first time step.
+> The numerical jacobian version fails with this time discretization
+> at the first time step because the jacobian is singular when the
+> stress tensor is null in perfect plasticity, which happens in the
+> first time step.
 >
 > The implementation of the behaviour with analytic jacobian has a little trick
 > in the definition of the `df_ddp` block to avoid this discrepancy.
