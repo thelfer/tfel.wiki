@@ -90,15 +90,15 @@ This can be done by taping the following commands in the terminal (under
 
 ~~~~{.bash}
 $ mkdir -p include/TFEL/Material
-$ mkdir tests
-$ mv StressCriterionTest.mfront \
-     tests/Green1972PerfectPlasticity.mfront
-$ mv StressCriterionTest_NumericalJacobian.mfront \
-     tests/Green1972PerfectPlasticity_NumericalJacobian.mfront
+$ mkdir -p tests/test1
 $ mv StressCriterionTemplate.hxx \
      include/TFEL/Material/Green1972StressCriterion.hxx
 $ mv StressCriterionTemplate.ixx \
      include/TFEL/Material/Green1972StressCriterion.ixx
+$ mv StressCriterionTest.mfront \
+     tests/test1/Green1972PerfectPlasticity.mfront
+$ mv StressCriterionTest_NumericalJacobian.mfront \
+     tests/test2/Green1972PerfectPlasticity_NumericalJacobian.mfront
 ~~~~
 
 The working directory is thus organized as follows:
