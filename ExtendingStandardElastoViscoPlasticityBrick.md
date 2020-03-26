@@ -135,15 +135,16 @@ appropriately the first lines to match your need and run it.
 > **Note**
 >
 > At this stage, you shall already be able to verify that the provided
-> `MFront` implementations barely compiles by typing:
+> `MFront` implementations barely compiles by typing in the
+> `tests/test1` directory:
 >
 > ~~~~{.sh}
-> mfront -I $(pwd)/../include --obuild \
+> mfront -I $(pwd)/../../include --obuild \
 >        --interface=generic        \
 >        Green1972PerfectPlasticity.mfront
 > ~~~~
 >
-> Note the `-I $(pwd)/../include` flags which allows `MFront` to find the
+> Note the `-I $(pwd)/../../include` flags which allows `MFront` to find the
 > header files implementing the stress criterion (In `bash`, `$(pwd)`
 > return the current directory).
 
@@ -349,10 +350,10 @@ criterion in the `@InitLocalVariables` block:
 ##### Testing
 
 At this stage, your implementations are fully functional. Go in the
-`tests` subdirectory and compile the examples with:
+`tests/test1` subdirectory and compile the examples with:
 
 ~~~~{.sh}
-$ mfront -I $(pwd)/../include --obuild --interface=generic \
+$ mfront -I $(pwd)/../../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront              \
          Green1972PerfectPlasticity_NumericalJacobian.mfront
 ~~~~
@@ -401,7 +402,7 @@ This test allows checking that:
   check its value against a numerical jacobian as follows:
 
 ~~~~{.bash} 
-$ mfront -I $(pwd)/../include --obuild --interface=generic \
+$ mfront -I $(pwd)/../../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront              \
          --@CompareToNumericalJacobian=true             \
          --@PerturbationValueForNumericalJacobianComputation=1.e-8
@@ -411,7 +412,7 @@ $ mfront -I $(pwd)/../include --obuild --interface=generic \
   compile the `MFront` file using the `--debug` flag as follows:
 
 ~~~~{.bash} 
-$ mfront -I $(pwd)/../include --obuild --interface=generic \
+$ mfront -I $(pwd)/../../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront --debug
 ~~~~
 
