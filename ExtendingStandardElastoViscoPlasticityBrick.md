@@ -431,6 +431,8 @@ $ mtest Green1972PerfectPlasticity.mtest                   \
 
 ### Extending the `TFELMFront` library
 
+#### Updating the working directory
+
 We recommend that you use the following template files:
 
 -
@@ -450,5 +452,7 @@ The working directory must now have the following structure:
 As in the first part of this document, `__Author__`, `__Date__`,
 `__StressCriterionName__` and `__STRESS_CRITERION_NAME__` must be
 replaced by the appropriate values.
+
+#### Updating the working directory
 
 # References

@@ -6,31 +6,31 @@ DATE="24/03/2020"
 CRITERION=Green1972
 UPPERCASE_CRITERION=GREEN_1972
 
-rm -fr src include test
+rm -fr src include tests
 mkdir -p include/TFEL/Material/
 mkdir -p mfront/include/MFront/BehaviourBrick
 mkdir -p mfront/src
-mkdir -p test/test1
-mkdir -p test/test2
+mkdir -p tests/test1
+mkdir -p tests/test2
 
 wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.hxx \
      -P include/TFEL/Material/
 wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.ixx \
      -P include/TFEL/Material/
 wget $URL_BASE/mfront/StressCriterionTest.mfront                     \
-     -P test/test1
+     -P tests/test1
 wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront   \
-     -P test/test1
+     -P tests/test1
 
 wget $URL_BASE/cxx/mfront/include/MFront/BehaviourBrick/StressCriterionTemplate.hxx \
      -P mfront/include/MFront/BehaviourBrick/
 wget $URL_BASE/cxx/mfront/src/StressCriterionTemplate.cxx \
      -P mfront/src/
 
-mv test/test1/StressCriterionTest.mfront             \
-   test/test1/${CRITERION}PerfectPlasticity.mfront
-mv StressCriterionTest_NumericalJacobian.mfront      \
-   test/test1/${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
+mv tests/test1/StressCriterionTest.mfront             \
+   tests/test1/${CRITERION}PerfectPlasticity.mfront
+mv tests/test1/StressCriterionTest_NumericalJacobian.mfront \
+   tests/test1/${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
 mv include/TFEL/Material/StressCriterionTemplate.hxx \
    include/TFEL/Material/${CRITERION}StressCriterion.hxx
 mv include/TFEL/Material/StressCriterionTemplate.ixx \
