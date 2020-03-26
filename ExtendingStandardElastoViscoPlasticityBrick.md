@@ -77,24 +77,24 @@ steps in details and finally gives a shell script that automates the
 whole process for `LiNuX` users. When providing command line examples,
 we assume that the shell is `bash`.
 
-The `MFront` template files must be copied in the working directory.
-
 The header files `StressCriterionTemplate.hxx` and
 `StressCriterionTemplate.ixx` are placed in a subdirectory called
-`include/TFEL/Material`.
+`include/TFEL/Material` and renamed respectively
+`Green1972StressCriterion.hxx` and `Green1972StressCriterion.ixx`.
 
-The working directory is thus organized as follows:
-
-![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-1.png)
+The `MFront` template files must be copied in the working directory and
+renamed appropriatly.
 
 The previous files must be renamed as follows:
 
-![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-2.png)
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree.png)
 
 This can be done by taping the following commands in the terminal (under
 `LiNuX` or `Mac Os`):
 
 ~~~~{.bash}
+$ mkdir -p include/TFEL/Material
+$ mkdir tests
 $ mv StressCriterionTest.mfront \
      tests/Green1972PerfectPlasticity.mfront
 $ mv StressCriterionTest_NumericalJacobian.mfront \
@@ -104,6 +104,10 @@ $ mv StressCriterionTemplate.hxx \
 $ mv StressCriterionTemplate.ixx \
      include/TFEL/Material/Green1972StressCriterion.ixx
 ~~~~
+
+The working directory is thus organized as follows:
+
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-1.png)
 
 In all those files, we now replace 
 
@@ -186,8 +190,6 @@ We modify it as follows:
 ~~~~{.cxx}
 template <typename StressStensor>
 struct Green1972StressCriterionParameters {
-  //! a simple alias
-  using stress = Green1972StressType<StressStensor>;
   //! a simple alias
   using real = Green1972BaseType<StressStensor>;
   //! \brief \f$F\f$ material property
