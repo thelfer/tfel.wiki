@@ -431,6 +431,24 @@ $ mtest Green1972PerfectPlasticity.mtest                   \
 
 ### Extending the `TFELMFront` library
 
+We recommend that you use the following template files:
 
+-
+  [`StressCriterionTemplate.hxx`](cxx/mfront/include/MFront/BehaviourBrick/StressCriterionTemplate.hxx).
+  Beware that this file is not the same as the one used in the first
+  part of this document.
+- [`StressCriterionTemplate.cxx`](cxx/mfront/src/StressCriterionTemplate.cxx)
+
+The first file must be copied in a directory called
+`mfront/include/MFront/BehaviourBrick` and the second one in a directory
+called `mfront/src` subdirectory. Both must be renamed appropriately.
+
+The working directory must now have the following structure:
+
+![](img/ExtendingStandardElastoViscoPlasticityBrick-tree-2.png)
+
+As in the first part of this document, `__Author__`, `__Date__`,
+`__StressCriterionName__` and `__STRESS_CRITERION_NAME__` must be
+replaced by the appropriate values.
 
 # References
