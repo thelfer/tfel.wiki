@@ -559,6 +559,7 @@ $ MFRONT_ADDITIONAL_LIBRARIES=../../mfront/src/libAdditionalStressCriteria.so \
   Green1972PerfectPlasticity.mfront
 ~~~~
 
-
+This implementation can be checked with the same `MTest` file than in
+the first part of the document.
 
 # References

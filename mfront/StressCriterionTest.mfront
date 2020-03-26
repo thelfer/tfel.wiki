@@ -14,6 +14,7 @@
 @ModellingHypotheses {".+"};
 @Brick StandardElasticity;
 @Epsilon 1.e-14;
+@Theta 1;
 
 @ComputeStiffnessTensor<UnAltered>{200e9, 0.3};
 
