@@ -28,7 +28,7 @@ wget $URL_BASE/cxx/src/StressCriterionTemplate.cxx \
 
 mv test/test1/StressCriterionTest.mfront             \
    test/test1/${CRITERION}PerfectPlasticity.mfront
-mv StressCriterionTest_NumericalJacobian.mfront      \
+mv test/test1/StressCriterionTest_NumericalJacobian.mfront      \
    test/test1/${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
 mv include/TFEL/Material/StressCriterionTemplate.hxx \
    include/TFEL/Material/${CRITERION}StressCriterion.hxx
