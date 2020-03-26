@@ -21,6 +21,19 @@
 
 # Extending the `StandardElastoViscoPlasticity` brick
 
+> **Note**
+>
+> This tutorial only covers *isotropic* stress criteria.
+> Orthotropic stress criteria requires to take care of
+> the orthotropic axes convention.
+> 
+> See the documentation of the `@OrthotropicBehaviour`
+> keyword for details:
+>
+> ~~~~{.sh}
+> mfront --help-keyword=Implicit:@OrthotropicBehaviour
+> ~~~~
+
 ## Adding a stress criterion
 
 Introducing a new stress criterion in the
@@ -453,6 +466,99 @@ As in the first part of this document, `__Author__`, `__Date__`,
 `__StressCriterionName__` and `__STRESS_CRITERION_NAME__` must be
 replaced by the appropriate values.
 
-#### Updating the working directory
+#### Adding the stress criterion options
+
+In our case, one shall only implement the `getOptions` methods to
+declare the `F` and `C` coefficients.
+
+~~~~{.cxx}
+std::vector<OptionDescription> Green1972StressCriterion::getOptions() const {
+  auto opts = StressCriterionBase::getOptions();
+  opts.emplace_back("F", "First stress criterion coefficient",
+                    OptionDescription::MATERIALPROPERTY);
+  opts.emplace_back("C", "Second stress criterion coefficient",
+                    OptionDescription::MATERIALPROPERTY);
+  return opts;
+} // end of Green1972StressCriterion::getOptions()
+~~~~
+
+> **Note**
+>
+> The default implementation of the `isNormalDeviatoric` method
+> declares that the normal is not deviatoric, which correct in the case of
+> the Green criterion.
+>
+> If this is not the case, the implementation of this method must be
+> changed appropriately.
+
+#### Compilation of the `MFront` plugin
+
+> **Note**
+>
+> This paragraph assumes that you are working under a standard `LiNuX`
+> environment. In particular, we assume that you use `g++` as your
+> `C++` compilers. This can easily be changed to match your needs.
+
+The `Green1972StressCriterion.cxx` can now be compiled in a plugin as
+follows. Go in the `mfront/src` directory and type:
+
+~~~~{.sh}
+$ g++ -I ../include/ `tfel-config --includes `            \
+      `tfel-config --oflags --cppflags --compiler-flags`  \
+      -DMFRONT_ADITIONNAL_LIBRARY                         \
+      `tfel-config --libs` -lTFELMFront                   \
+      --shared -fPIC Green1972StressCriterion.cxx         \
+      -o libAdditionalStressCriteria.so
+~~~~
+
+The calls to `tfel-config` allows retrieving the paths to the `TFEL`
+headers and libraries. The `MFRONT_ADITIONNAL_LIBRARY` flag activate a
+portion of the source file whose only purpose is to register the
+`Green1972` stress criterion in an abstract factory.
+
+#### Testing the plugin
+
+To test the plugin, go in the `tests/test2` directory.
+
+Create a file `Green1972PerfectPlasticity.mfront` with the following
+content:
+
+~~~~{.cxx}
+@DSL Implicit;
+
+@Behaviour Green1972PerfectPlasticity;
+@Author Thomas Helfer;
+@Date 25 / 03 / 2020;
+@Description {
+}
+
+@Algorithm NewtonRaphson;
+@Epsilon 1.e-14;
+@Theta 1;
+
+@ModellingHypotheses{".+"};
+@Brick StandardElastoViscoPlasticity{
+  stress_potential : "Hooke" {
+    young_modulus : 200e9,
+    poisson_ratio : 0.3},
+  inelastic_flow : "Plastic" {
+    criterion : "Green1972" {
+      C : 0.8,
+      F : 0.2},
+    isotropic_hardening : "Linear" {
+      R0 : 150e6}
+  }
+};
+~~~~
+
+This file can be compiled as follows:
+
+~~~~{.sh}
+$ MFRONT_ADDITIONAL_LIBRARIES=../../mfront/src/libAdditionalStressCriteria.so \
+  mfront -I $(pwd)/../../include/ --obuild --interface=generic                \
+  Green1972PerfectPlasticity.mfront
+~~~~
+
+
 
 # References
