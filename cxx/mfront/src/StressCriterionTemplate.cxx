@@ -41,10 +41,6 @@ __StressCriterionName__StressCriterion::getSupportedBehaviourSymmetries()
 std::vector<OptionDescription>
 __StressCriterionName__StressCriterion::getOptions() const {
   auto opts = StressCriterionBase::getOptions();
-  opts.emplace_back("F", "First stress criterion coefficient",
-                    OptionDescription::MATERIALPROPERTY);
-  opts.emplace_back("C", "Second stress criterion coefficient",
-                    OptionDescription::MATERIALPROPERTY);
   return opts;
 } // end of __StressCriterionName__StressCriterion::getOptions()
 
