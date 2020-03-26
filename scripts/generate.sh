@@ -6,13 +6,17 @@ DATE="24/03/2020"
 CRITERION=Green1972
 UPPERCASE_CRITERION=GREEN_1972
 
+# clean-up
 rm -fr src include tests
+
+# creating the directories
 mkdir -p include/TFEL/Material/
 mkdir -p mfront/include/MFront/BehaviourBrick
 mkdir -p mfront/src
 mkdir -p tests/test1
 mkdir -p tests/test2
 
+# downloading the template files
 wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.hxx \
      -P include/TFEL/Material/
 wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.ixx \
@@ -21,12 +25,12 @@ wget $URL_BASE/mfront/StressCriterionTest.mfront                     \
      -P tests/test1
 wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront   \
      -P tests/test1
-
 wget $URL_BASE/cxx/mfront/include/MFront/BehaviourBrick/StressCriterionTemplate.hxx \
      -P mfront/include/MFront/BehaviourBrick/
 wget $URL_BASE/cxx/mfront/src/StressCriterionTemplate.cxx \
      -P mfront/src/
 
+# renaming files
 mv tests/test1/StressCriterionTest.mfront             \
    tests/test1/${CRITERION}PerfectPlasticity.mfront
 mv tests/test1/StressCriterionTest_NumericalJacobian.mfront \
