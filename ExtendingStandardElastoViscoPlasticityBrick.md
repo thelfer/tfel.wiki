@@ -35,8 +35,8 @@ Introducing a new stress criterion in the
 
 We recommend that you use the following template files:
 
-- [`StressCriterionTemplate.hxx`](cxx/StressCriterionTemplate.hxx)
-- [`StressCriterionTemplate.ixx`](cxx/StressCriterionTemplate.ixx)
+- [`StressCriterionTemplate.hxx`](cxx/include/TFEL/Material/StressCriterionTemplate.hxx)
+- [`StressCriterionTemplate.ixx`](cxx/include/TFEL/Material/StressCriterionTemplate.ixx)
 - [`StressCriterionTest.mfront`](mfront/StressCriterionTest.mfront)
 - [`StressCriterionTest_NumericalJacobian.mfront`](mfront/StressCriterionTest_NumericalJacobian.mfront)
 
@@ -81,7 +81,7 @@ The `MFront` template files must be copied in the working directory.
 
 The header files `StressCriterionTemplate.hxx` and
 `StressCriterionTemplate.ixx` are placed in a subdirectory called
-`headers/TFEL/Material`.
+`include/TFEL/Material`.
 
 The working directory is thus organized as follows:
 
@@ -95,13 +95,14 @@ This can be done by taping the following commands in the terminal (under
 `LiNuX` or `Mac Os`):
 
 ~~~~{.bash}
-$ mv StressCriterionTest.mfront Green1972PerfectPlasticity.mfront
+$ mv StressCriterionTest.mfront \
+     tests/Green1972PerfectPlasticity.mfront
 $ mv StressCriterionTest_NumericalJacobian.mfront \
-     Green1972PerfectPlasticity_NumericalJacobian.mfront
-$ mv headers/TFEL/Material/StressCriterionTemplate.hxx \
-     headers/TFEL/Material/Green1972StressCriterion.hxx
-$ mv headers/TFEL/Material/StressCriterionTemplate.ixx \
-     headers/TFEL/Material/Green1972StressCriterion.ixx
+     tests/Green1972PerfectPlasticity_NumericalJacobian.mfront
+$ mv StressCriterionTemplate.hxx \
+     include/TFEL/Material/Green1972StressCriterion.hxx
+$ mv StressCriterionTemplate.ixx \
+     include/TFEL/Material/Green1972StressCriterion.ixx
 ~~~~
 
 In all those files, we now replace 
@@ -127,38 +128,6 @@ done
 All those steps are summarized in the following script, which can be
 downloaded [here](scripts/generate.sh):
 
-~~~~{.sh}
-URL_BASE=https://raw.githubusercontent.com/wiki/thelfer/tfel/
-AUTHOR="Thomas Helfer, Jérémy Hure"
-DATE="24/03/2020"
-CRITERION=Green1972
-UPPERCASE_CRITERION=GREEN_1972
-
-rm -fr headers src include *.mfront
-mkdir -p headers/TFEL/Material/
-wget $URL_BASE/cxx/StressCriterionTemplate.hxx -P headers/TFEL/Material/
-wget $URL_BASE/cxx/StressCriterionTemplate.ixx -P headers/TFEL/Material/
-wget $URL_BASE/mfront/StressCriterionTest.mfront
-wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront
-
-mv StressCriterionTest.mfront ${CRITERION}PerfectPlasticity.mfront
-mv StressCriterionTest_NumericalJacobian.mfront \
-   ${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
-mv headers/TFEL/Material/StressCriterionTemplate.hxx \
-   headers/TFEL/Material/${CRITERION}StressCriterion.hxx
-mv headers/TFEL/Material/StressCriterionTemplate.ixx \
-   headers/TFEL/Material/${CRITERION}StressCriterion.ixx
-
-# replace template values
-for f in $(find . -type f);                          \
-do sed -i                                            \
-  -e "s|__Author__|$AUTHOR|g;"    \
-  -e "s|__Date__|$DATE|g;"                      \
-  -e "s|__StressCriterionName__|$CRITERION|g;"        \
-  -e "s|__STRESS_CRITERION_NAME__|$UPPERCASE_CRITERION|g" $f ; \
-done
-~~~~
-
 In conclusion, a recommended for starting the development of the a new
 stress criterion is to download the previous script, modify
 appropriately the first lines to match your need and run it.
@@ -169,12 +138,12 @@ appropriately the first lines to match your need and run it.
 > `MFront` implementations barely compiles by typing:
 >
 > ~~~~{.sh}
-> mfront -I $(pwd)/headers --obuild \
+> mfront -I $(pwd)/../include --obuild \
 >        --interface=generic        \
 >        Green1972PerfectPlasticity.mfront
 > ~~~~
 >
-> Note the `-I $(pwd)/headers` flags which allows `MFront` to find the
+> Note the `-I $(pwd)/../include` flags which allows `MFront` to find the
 > header files implementing the stress criterion (In `bash`, `$(pwd)`
 > return the current directory).
 
@@ -381,11 +350,11 @@ criterion in the `@InitLocalVariables` block:
 
 ##### Testing
 
-At this stage, your implementations are fully functional and can be
-compiled with:
+At this stage, your implementations are fully functional. Go in the
+`tests` subdirectory and compile the examples with:
 
 ~~~~{.sh}
-$ mfront -I $(pwd)/headers --obuild --interface=generic \
+$ mfront -I $(pwd)/../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront              \
          Green1972PerfectPlasticity_NumericalJacobian.mfront
 ~~~~
@@ -433,7 +402,7 @@ This test allows checking that:
   check its value against a numerical jacobian as follows:
 
 ~~~~{.bash} 
-$ mfront -I $(pwd)/headers --obuild --interface=generic \
+$ mfront -I $(pwd)/../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront              \
          --@CompareToNumericalJacobian=true             \
          --@PerturbationValueForNumericalJacobianComputation=1.e-8
@@ -443,7 +412,7 @@ $ mfront -I $(pwd)/headers --obuild --interface=generic \
   compile the `MFront` file using the `--debug` flag as follows:
 
 ~~~~{.bash} 
-$ mfront -I $(pwd)/headers --obuild --interface=generic \
+$ mfront -I $(pwd)/../include --obuild --interface=generic \
          Green1972PerfectPlasticity.mfront --debug
 ~~~~
 

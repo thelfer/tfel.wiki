@@ -6,17 +6,38 @@ DATE="24/03/2020"
 CRITERION=Green1972
 UPPERCASE_CRITERION=GREEN_1972
 
-rm -fr headers src include *.mfront
-mkdir -p headers/TFEL/Material/
-wget $URL_BASE/cxx/StressCriterionTemplate.hxx -P headers/TFEL/Material/
-wget $URL_BASE/cxx/StressCriterionTemplate.ixx -P headers/TFEL/Material/
-wget $URL_BASE/mfront/StressCriterionTest.mfront
-wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront
+rm -fr src include test
+mkdir -p include/TFEL/Material/
+mkdir -p include/MFront/BehaviourBrick
+mkdir -p test/test1
+mkdir -p test/test2
 
-mv StressCriterionTest.mfront ${CRITERION}PerfectPlasticity.mfront
-mv StressCriterionTest_NumericalJacobian.mfront ${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
-mv headers/TFEL/Material/StressCriterionTemplate.hxx headers/TFEL/Material/${CRITERION}StressCriterion.hxx
-mv headers/TFEL/Material/StressCriterionTemplate.ixx headers/TFEL/Material/${CRITERION}StressCriterion.ixx
+wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.hxx \
+     -P include/TFEL/Material/
+wget $URL_BASE/cxx/include/TFEL/Material/StressCriterionTemplate.ixx \
+     -P include/TFEL/Material/
+wget $URL_BASE/mfront/StressCriterionTest.mfront                     \
+     -P test/test1
+wget $URL_BASE/mfront/StressCriterionTest_NumericalJacobian.mfront   \
+     -P test/test1
+
+wget $URL_BASE/cxx/include/MFront/BehaviourBrick/StressCriterionTemplate.hxx \
+     -P include/MFront/BehaviourBrick/
+wget $URL_BASE/cxx/src/StressCriterionTemplate.cxx \
+     -P src/
+
+mv test/test1/StressCriterionTest.mfront             \
+   test/test1/${CRITERION}PerfectPlasticity.mfront
+mv StressCriterionTest_NumericalJacobian.mfront      \
+   test/test1/${CRITERION}PerfectPlasticity_NumericalJacobian.mfront
+mv include/TFEL/Material/StressCriterionTemplate.hxx \
+   include/TFEL/Material/${CRITERION}StressCriterion.hxx
+mv include/TFEL/Material/StressCriterionTemplate.ixx \
+   include/TFEL/Material/${CRITERION}StressCriterion.ixx
+mv include/MFront/BehaviourBrick/StressCriterionTemplate.hxx     \
+   include/MFront/BehaviourBrick/${CRITERION}StressCriterion.hxx
+mv src/StressCriterionTemplate.cxx     \
+   src/${CRITERION}StressCriterion.cxx
 
 # replace template values
 for f in $(find . -type f);                          \
