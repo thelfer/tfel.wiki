@@ -236,7 +236,7 @@ template <typename StressStensor>
 Green1972StressType<StressStensor> computeGreen1972Stress(
     const StressStensor& sig,
     const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressCriterionStressType<StressStensor> seps) {
+    const Green1972StressType<StressStensor> seps) {
   const auto s  = deviator(sig);
   const auto tr = trace(sig);
   return std::sqrt(3 * (p.C) * (s | s) / 2 + //
@@ -270,7 +270,7 @@ std::tuple<Green1972StressType<StressStensor>,
 computeGreen1972StressNormal(
     const StressStensor& sig,
     const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressCriterionStressType<StressStensor> seps) {
+    const Green1972StressType<StressStensor> seps) {
   constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
   const auto s = deviator(sig);
   const auto tr = trace(sig);
@@ -313,7 +313,7 @@ std::tuple<Green1972StressType<StressStensor>,
 computeGreen1972StressSecondDerivative(
     const StressStensor& sig,
     const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressCriterionStressType<StressStensor> seps) {
+    const Green1972StressType<StressStensor> seps) {
   // a simple alias to the underlying numeric type
   using real = Green1972BaseType<StressStensor>;
   // space dimension deduced from the type of the stress tensor
