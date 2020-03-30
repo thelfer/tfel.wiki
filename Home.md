@@ -6,4 +6,4 @@
 
 ## Devolopping in `TFEL`
 
-- [Extending the `StandardElastoViscoPlasticity` brick](ExtendingStandardElastoViscoPlasticityBrick)
+- [Extending the `StandardElastoViscoPlasticity` brick with a new stress criterion](ExtendingStandardElastoViscoPlasticityBrick-StressCriterion)
