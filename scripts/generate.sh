@@ -1,7 +1,7 @@
 #! /usr/bin/env bash
 
 URL_BASE=https://raw.githubusercontent.com/wiki/thelfer/tfel/
-AUTHOR="Thomas Helfer, Jérémy Hure"
+AUTHOR="Thomas Helfer, Jérémy Hure, Mohamed Shokeir"
 DATE="24/03/2020"
 CRITERION=Green1972
 UPPERCASE_CRITERION=GREEN_1972

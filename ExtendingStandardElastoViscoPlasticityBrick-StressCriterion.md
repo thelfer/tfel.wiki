@@ -120,7 +120,7 @@ The working directory is thus organized as follows:
 
 In all those files, we now replace 
 
-- `__Author__` by `Thomas Helfer, Jérémy Hure`
+- `__Author__` by `Thomas Helfer, Jérémy Hure, Mohamed Shokeir`
 - `__Date__` by `24/03/2019`
 - `__StressCriterionName__` by `Green1972`
 - `__STRESS_CRITERION_NAME__` by `GREEN_1972`
@@ -129,12 +129,12 @@ You may use your favourite text-editor to do this or use the following
 command (for `LiNuX` users) :
 
 ~~~~{.sh}
-for f in $(find . -type f);                          \
-do sed -i                                            \
-  -e 's|__Author__|Thomas Helfer, Jérémy Hure|g;'    \
-  -e 's|__Date__|24/03/2020|g;'                      \
-  -e 's|__StressCriterionName__|Green1972|g;'        \
-  -e 's|__STRESS_CRITERION_NAME__|GREEN_1972|g' $f ; \
+for f in $(find . -type f);                                        \
+do sed -i                                                          \
+  -e 's|__Author__|Thomas Helfer, Jérémy Hure, Mohamed Shokeir|g;' \
+  -e 's|__Date__|24/03/2020|g;'                                    \
+  -e 's|__StressCriterionName__|Green1972|g;'                      \
+  -e 's|__STRESS_CRITERION_NAME__|GREEN_1972|g' $f ;               \
 done
 ~~~~
 
@@ -527,7 +527,7 @@ content:
 @DSL Implicit;
 
 @Behaviour Green1972PerfectPlasticity;
-@Author Thomas Helfer;
+@Author Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
 @Date 25 / 03 / 2020;
 @Description {
 }
