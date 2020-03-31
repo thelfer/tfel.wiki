@@ -1,0 +1,78 @@
+@DSL Implicit;
+@Behaviour __StressCriterionName__PerfectPlasticity;
+@Author __Author__;
+@Date __Author__;
+@Description {
+  Implementation of a perfect plastic behaviour
+  based on the __StressCriterionName__ criterion.
+}
+
+@Includes{
+#include "TFEL/Material/__StressCriterionName__StressCriterion.hxx"
+}
+
+@ModellingHypotheses {".+"};
+@Brick StandardElasticity;
+@Epsilon 1.e-14;
+@Theta 1;
+
+@ComputeStiffnessTensor<UnAltered>{200e9, 0.3};
+
+@Parameter stress R0 = 150e6;
+R0.setGlossaryName("YieldStress");
+
+@StateVariable strain p;
+p.setGlossaryName("EquivalentPlasticStrain");
+
+@StateVariable real f;
+f.setGlossaryName("Porosity");
+
+//! \brief parameters of the yield criterion
+@LocalVariable __StressCriterionName__StressCriterionParameters<StressStensor> params;
+//! \brief flag stating that an elastic loading takes place
+@LocalVariable bool bp;
+
+@InitLocalVariables {
+  // initialize the parameters from the material properties
+  // elastic prediction
+  const auto seps = strain{1e-12} * young;
+  const auto se = this->computeElasticPrediction();
+  const auto seq_e = compute__StressCriterionName__Stress(se, this->f, params, seps);
+  bp = seq_e > R0;
+}
+
+@Integrator {
+  if (!bp) {
+    // elastic loading, nothing to be done
+    return true;
+  }
+  const auto seps = strain{1e-12} * young;
+  const auto f_ = min(max(f + theta * df, real(0)), real(1));
+#if __cplusplus >= 201703L
+  const auto[seq, n, dseq_df, dn_ds, dn_df] =
+      compute__StressCriterionName__StressSecondDerivative(sig, f_, params, seps);
+#else
+  auto seq = stress{};
+  auto n = __StressCriterionName__StressNormalType<StressStensor>{};
+  auto dseq_df = stress{};
+  auto dn_ds = __StressCriterionName__StressSecondDerivativeType<StressStensor>{};
+  auto dn_df = __StressCriterionName__StressNormalType<StressStensor>{};
+  std::tie(seq, n, dseq_df, dn_ds, dn_df) =
+      compute__StressCriterionName__StressSecondDerivative(sig, f_, params, seps);
+#endif
+  // plasticity
+  fp = (seq - R0) / young;
+  dfp_ddp = (seq < seps) ? 1 : 0;
+  dfp_ddeel = theta * (n | D) / young;
+  dfp_ddf = theta * dseq_df;
+  // equation associated with the split of the strain
+  feel += (1 - f_) * dp * n;
+  dfeel_ddeel += theta * (1 - f_) * dp * dn_ds * D;
+  dfeel_ddp = (1 - f_) * n;
+  dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
+  // equation associated with the porosity evolution
+  ff -= (1 - f_) * dp * trace(n);
+  df_ddf -= -theta * dp * trace(n) + (1 - f_) * dp * trace(dn_df);
+  df_ddp = -(1 - f_) * dp * trace(n);
+  dff_ddeel -= theta * (1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+}
