@@ -15,16 +15,14 @@ Some implementations of these models are available in `MFront` (Gurson, GTN, ...
     poisson_ratio : 0.3
   },
   inelastic_flow : "Plasticity" {
-    criterion : "Porous"{
-      equivalent_porous_stress : "GursonTvergaardNeedleman" {
-        q1 :,
-        q2 :
-      },
-      porosity_evolution: {
-        nucleation_criterion: "",
-      }
+    criterion : "GursonTvergaardNeedleman"{
+      q1 :,
+      q2 :
     },
     isotropic_hardening : "Voce" {R0 : 200, Rinf : 100, b : 20},
+  }
+  porosity_evolution: {
+    nucleation_criterion: ""
   }
 };
 ````
