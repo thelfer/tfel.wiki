@@ -72,7 +72,7 @@ f.setGlossaryName("Porosity");
   dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
   // equation associated with the porosity evolution
   ff -= (1 - f_) * dp * trace(n);
-  df_ddf -= -theta * dp * trace(n) + (1 - f_) * dp * trace(dn_df);
-  df_ddp = -(1 - f_) * dp * trace(n);
+  dff_ddf -= -theta * dp * trace(n) + (1 - f_) * dp * trace(dn_df);
+  dff_ddp = -(1 - f_) * dp * trace(n);
   dff_ddeel -= theta * (1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
 }
