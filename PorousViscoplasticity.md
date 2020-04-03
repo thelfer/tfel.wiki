@@ -19,272 +19,355 @@ pandoc -f markdown+tex_math_single_backslash --filter=pandoc-crossref -M "crossr
 \newcommand{\pr}{\mathrm{\sigma_{m}}}
 \newcommand{\sigmaeq}{\sigma_{\mathrm{eq}}}
 
-Constitutive equations for porous metallic equations are used to perform
-ductile fracture simulations, adding the porosity as an internal state
-variable.
 
-Some implementations of these models are available in `MFront` (Gurson,
-GTN, ...). This page discusses how to extend the
-[`StandardElastoViscoPlasticity`
-brick](http://tfel.sourceforge.net/StandardElastoViscoPlasticityBrick.html)
-to this class of behaviours, allowing a declarative syntax similar as:
+## General framework
 
-~~~~{.cxx}
+Constitutive equations for porous metallic equations are used to perform ductile fracture simulations, adding the porosity as an internal state variable. Some implementations of these models are available in `MFront` (Gurson, GTN, ...). This page describes how one may extend the [`StandardElastoViscoPlasticity` brick](http://tfel.sourceforge.net/StandardElastoViscoPlasticityBrick.html) to this class of behaviours, allowing a declarative syntax similar as:
+
+````cxx
 @Brick "StandardElastoViscoPlasticity" {
-  stress_potential : "Hooke" {
-    young_modulus : 20e9,
-    poisson_ratio : 0.3
-  },
-  inelastic_flow : "Plasticity" {
-    criterion : "GursonTvergaardNeedleman"{
-      q1 :,
-      q2 :
-    },
-    isotropic_hardening : "Voce" {R0 : 200, Rinf : 100, b : 20},
-  }
-  porosity_evolution: {
-    nucleation_model: "NucleationModel1",
-    nucleation_model: "NucleationModel2",
-  }
+   stress_potential : "Hooke" {
+      young_modulus : 200e9,
+      poisson_ratio : 0.3
+   },
+   inelastic_flow : "Plastic" {
+      criterion : "GursonTvergaardNeedleman" {
+         q1 : 1.5,
+         q2 : 1.0,
+         q3 : 2.2,
+         fc : 0.01,
+         fr : 0.1
+      },
+      isotropic_hardening : "Linear" {
+         R0 : 150e6
+      }
+   },
+   porosity_evolution : {
+      nucleation_model : "Chu_Needleman" {
+         An : 0.01,
+         pn : 0.1,
+         sn : 0.1
+      },
+      growth_model : "StandardPlasticModel"
 };
-~~~~
+````
 
 > **Note**
 > For backward compatibility, effect of the porosity on plastic flows will not be taken into account 
 > if no porosity_evolution is taken into account.
 
 
-Using the `porosity_evolution` section implies the following consequences:
+A porous model is defined by a stress criterion and an associated flow rule [@mealor_2004]:
 
-- The porosity $f$ is added as an internal state variable ;
+$$\phi(\underline{\sigma},f) = \sigma_{\star} \ \ \ \ \ \ \ \ \ \ \ 
+\dot{\underline{\epsilon}}_p = (1 - f) \dot{p} \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} $$
 
-- Auxiliary state variable may be declared, as well as their evolution laws, if necessary ;
+where $f$ is the porosity, $p$ the equivalent plastic strain in the matrix.
 
-for viscoplastic flow.
+> **Note**
+> The term $(1-f)$ comes from the definition of $p$ as the equivalent plastic strain in the matrix through the modelling of hardening:
+> $\displaystyle{\underline{\sigma}:\dot{\underline{\epsilon}}_p = \dot{\lambda} \underline{\sigma} : \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}} = \dot{\lambda} \sigma_{\star} = (1 - f)R(p) \dot{p} \Rightarrow \dot{\lambda} = (1 - f) \dot{p}$. Some model may not account for this $(1-f)$ term, thus one should be able to deactivate it if necessary.
 
-## Some stress criteria coupled with porosity $\sstar$
+The evolution of porosity is composed of two terms: one due to plastic flow and another one due to nucleation $f^i_{\mathrm{nuc}}$:
 
-The yield criterion is:
+$$\dot{f} = (1 - f)\mathrm{trace}\left(\dot{\underline{\epsilon}}_p\right) + \sum_i \dot{f}^i_{\mathrm{nuc}} \dot{p}$$
 
-$$ g = \sstar(\tsigma,f) - R(p) \leq 0 $$
+Assuming a single porous stress criterion, the constitutive equations lead to the following system to be solved for an elastoplastic evolution:
 
-for plastic flow, and:
+$$ \begin{aligned} \dot{\underline{\epsilon}}_{el} + \dot{\underline{\epsilon}}_p - \dot{\underline{\epsilon}}_{to} &= 0 \\ \sigma_{\star} - R(p) &= 0 \\ \dot{f} - (1 - f)\mathrm{trace}\left(\dot{\underline{\epsilon}}_p\right) - \sum_i \dot{f}^i_{\mathrm{nuc}} \dot{p}  &=0  \end{aligned}$$
 
-$$ g = \left< \frac{\sstar(\tsigma,f) - R(p)}{K}   \right>^n $$
+A semi-implicit method is used to solve these equations according to the variables $\{\Delta \epsilon_{el}, \Delta p, \Delta f \}$:
 
-for visco-plastic flow.
+$$ \begin{aligned} \mathcal{R}_{\Delta \underline{\epsilon}_{el}} = \Delta \underline{\epsilon}_{el} + (1 - f \big|_{t+\theta \Delta t}) \Delta p \, \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}\big|_{t+\theta \Delta t} - \Delta \underline{\epsilon}_{to} &= 0 \\ \mathcal{R}_{\Delta p} = \sigma_{\star} - R(p\big|_{t+\theta \Delta t}) &= 0 \\ \mathcal{R}_{\Delta f} =  \Delta f - (1 - f\big|_{t+\theta \Delta t})^2 \Delta p \, \mathrm{trace}\left(\frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}\big|_{t+\theta \Delta t}\right) - \sum_i  f^i_{\mathrm{nuc}}\big|_{t+\theta \Delta t} \Delta p  &=0  \end{aligned}$$
 
-Different stress criteria are available in the litterature and are described below.
+Solving this system using a Newton-Raphson algorithm requires computing the Jacobian matrix:
 
-<!--
-- **Green**
+$$\left[
+\begin{array}{lll}
+\displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta \underline{\varepsilon}_{el}}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta f}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta p} }    \\
+\displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \underline{\varepsilon}_{el}} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p}}      \\
+\displaystyle{ \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta \underline{\varepsilon}_{el}}}   & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta f} }  & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta p}}     \\
+\end{array}
+\right] $$\\
 
-$$\sstar = \sqrt{\sigmaeq^{2} + 9 f  \tsigma_m^2} $$
-
-where $\displaystyle{\sigmaeq = \sqrt{\frac{3}{2} \underline{s} : \underline{s}}}$ is the von Mises equivalent stress, and $\displaystyle{\tsigma_m = \frac{1}{3}\trace{\tsigma}$ the mean stress. The flow direction is:
-
-$$\displaystyle{\underline{n} = \frac{\partial \sstar}{\partial \tsigma} = \frac{3 \underline{s} + 6 f \tsigma_m \underline{1}}{2\sstar}} $$
-
-- **Elliptic**
-
-$$\sstar = \sqrt{\tsigma:\underline{\bf{A}}:\tsigma} $$
-
-where $\underline{\bf{A}}$ is a fourth-order tensor. Green model is a particular case of the elliptic model. The flow direction is:
-
-$$\displaystyle{\underline{n} = \frac{\partial \sstar}{\partial \tsigma} =  \frac{\underline{\bf{A}}:\tsigma}{\sstar}  } $$
--->
-
-- **Gurson**
-
-$$ S = \paren{\frac{\sigmaeq}{\sstar}}^2 + 2 f \cosh{\paren{\frac{3}{2} \frac{\tsigma_m}{\sstar}   }} - 1 - f^2  = 0$$ 
-
-which defined implicitly $\sstar$, where $\sigmaeq$ is the
-von Mises equivalent stress, and $\tsigma_m$ the mean stress. The flow
-direction is:
-
-$$\underline{n} = \frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial \sstar}}^{-1} \frac{\partial S}{\partial {\tsigma}}$$
-
-where $\displaystyle{\paren{\frac{\partial S}{\partial \sstar}}}$ and $\displaystyle{\frac{\partial S}{\partial {\tsigma}}}$ are:
-
-$$\paren{\frac{\partial S}{\partial \sstar}} = -2 \frac{\sigmaeq^2}{\sstar^3} - \frac{3 f \tsigma_m}{\sstar^2}\sinh{\left(\frac{3}{2} \frac{\tsigma_m}{\sstar}\right)} $$
-
-$$\frac{\partial S}{\partial {\tsigma}} = 3 \frac{\underline{s}}{\sstar^2} + \frac{3 f}{\sstar}\sinh{\left(\frac{3}{2} \frac{\tsigma_m}{\sstar}\right)} \underline{1}  $$
-
-- **GursonTvergaardNeedleman**
-
-$$ S = \paren{\frac{\sigmaeq}{\sstar}}^2 + 2 q_1 f \cosh{\paren{\frac{3}{2} q_2 \frac{\tsigma_m}{\sstar}   }} - 1 - q_3 f^2  = 0$$ 
-
-which defines implicitly $\sstar$, where $\sigmaeq$ is the
-von Mises equivalent stress, and $\tsigma_m$ the mean stress. Gurson
-model is a particular case of the GursonTvergaardNeedleman. The flow
-direction is:
-
-$$\underline{n} = \frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial \sstar}}^{-1} \frac{\partial S}{\partial {\tsigma}}$$
-
-where $\displaystyle{\paren{\frac{\partial S}{\partial \sstar}}}$ and $\displaystyle{\frac{\partial S}{\partial {\tsigma}}}$ are:
-
-$$\paren{\frac{\partial S}{\partial \sstar}} = -2 \frac{\sigmaeq^2}{\sstar^3} - \frac{3 q_1 f \tsigma_m}{\sstar^2}\sinh{\left(\frac{3}{2} q_2 \frac{\tsigma_m}{\sstar}\right)} $$
-
-$$\frac{\partial S}{\partial {\tsigma}} = 3 \frac{\underline{s}}{\sstar^2} + \frac{3 q_1 f}{\sstar}\sinh{\left(\frac{3}{2} q_2 \frac{\tsigma_m}{\sstar}\right)} \underline{1}  $$ 
-
-- **UserDefinedGenericGrowth**
-
-$$  S = A\frac{\tsigma_1}{\sstar} + B \cosh{\paren{ \frac{C \tsigma_2}{\sstar}   }} + D = 0$$ 
-
-which defines implicitly $\sstar$. The parameters $\{A,B,C,D\}$
-may depend on stress tensor and state variable. The derivative of these
-parameters may be given to be accounted for in the Jacobian matrix.
-Gurson and GursonTvergaardNeedleman models are particular cases of the
-GursonTvergaardNeedleman. The flow direction is:
-
-$$\underline{n} = \frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial \sstar}}^{-1} \frac{\partial S}{\partial {\tsigma}}$$
-
-where $\displaystyle{\paren{\frac{\partial S}{\partial \sstar}}}$ and $\displaystyle{\frac{\partial S}{\partial {\tsigma}}}$ are:
-
-$$ \frac{\partial S}{\partial \sstar} = -2A \frac{\tsigma_1^2}{\sstar^3} - \frac{BC\tsigma_2}{\sstar^2}\sinh{\left(C \frac{\tsigma_2}{\sstar}\right)} $$
-
-$$\begin{aligned}  \frac{\partial S}{\partial {\tsigma}} &=  \frac{\partial S}{\partial \tsigma_1} \frac{\partial \tsigma_1}{\partial \tsigma} + \frac{\partial S}{\partial \tsigma_2} \frac{\partial \tsigma_2}{\partial \tsigma} \\ &= \left[2A \frac{\tsigma_1}{\sstar^2}   \right]\frac{\partial \tsigma_1}{\partial \tsigma} \\ &+ \left[\frac{BC}{\sstar}\sinh{\left(C \frac{\tsigma_2}{\sstar}\right)}   \right]\frac{\partial \tsigma_2}{\partial \tsigma}  \end{aligned} $$
-
-- **UserDefinedGenericCoalescence**
-
-$$ \sstar = A \tsigma_I$$
-
-where $\tsigma_I$ is the maximal principal stress. The parameter $A$ may
-depend on stress tensor and state variables. The derivative of this
-parameter may be given to be accounted for in the Jacobian matrix. The
-flow direction is:
-
-$$\underline{n} = \frac{\partial \sstar}{\partial \tsigma} = A e_I \otimes e_I$$
-
-where $e_I$ is the eigenvector associated with $\tsigma_I$.
-
-## Effect of the porosity on the flow rule
-
-In most micromechanical models, the flow rule is modified by the
-porosity, as follows:
-
-\[
-\tdepsilonp = (1 - f)\,\dot{p} \frac{\partial \sstar}{\partial \tsigma}
-\]
-
-for plastic flow, and:
-
-\[
-\tdepsilonp = (1 - f)\,g \frac{\partial \sstar}{\partial \tsigma}
-\]
-
-## Porosity evolution
-
-The evolution of the porosity is given a the sum of:
-
-- **nucleation terms** $f^i_{\mathrm{nuc}}$
-- **growth term** deduced from the porous (visco-)plastic flow $f_{\mathrm{growth}}$
-
-The porosity evolution is thus given by the following equation:
-
-\[
-\dot{f} = \sum_i \dot{f}^i_{\mathrm{nuc}} + \sum_j\dot{f}^{j}_{\mathrm{growth}}
-\]
-
-### Some nucleation models
-
-Different nucleation models are available and are described below.
-Multiple nucleation terms can be used simultaneously.
-
-- **Chu-Needleman strain based**
-  \[
-    \dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp\paren{
-    -\frac{1}{2} \paren{\frac{p - \epsilon_N}{s_N}}^{2}}\dot{p}
-  \]
-  where $\{f_N,s_N,\epsilon_N\}$ are material parameters, and $p$ is
-  the matrix equivalent plastic strain.
-- **Chu-Needleman stress based**
-  \[
-  \dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}}
-  \exp\paren{-\frac{1}{2} \paren{\frac{\tsigma_I - \tsigma_N}{s_N}}^{2}}\dot{p}
-  \]
-  where $\{f_N,s_N,\tsigma_N\}$ are material parameters, and $\tsigma_I$ is the maximal
-  positive principal stress.
-- **Power-Law strain based**
-  \[
-    \dot{f}_{\mathrm{nuc}} = f_N \left|\frac{p}{\epsilon_N} - 1 \right|^m \dot{p}
-  \]
-  where $\{f_N,m,\epsilon_N\}$ are material parameters, and $p$ is
-  the matrix equivalent plastic strain.
-- **Power-Law stress based**
-  \[
-  \dot{f}_{\mathrm{nuc}} = f_N \left|\frac{\tsigma_I}{\tsigma_N} - 1 \right|^m \dot{p}
-  \]
-  where $\{f_N,m,\tsigma_N\}$ are material parameters, and $\tsigma_I$ is the maximal
-  positive principal stress.
-- **User-defined**
-  \[
-  \dot{f}_{\mathrm{nuc}} = \mathcal{F}\paren{\mathrm{varInt}  } \dot{p}
-  \]
-  where $\mathcal{F}$ is an user-defined function that may depend on stres and strain
-  tensors invariants, as well as on (auxiliary)-state variables.
-
-### Growth term
-
-The growth term is deduced from from the porous (visco-)plastic flow based on the assumption of volume conservation:
-
-$$\dot{f}_{\mathrm{growth}} = (1 - f)\,\sum_{j}\trace{\dot{\epsilon}_{p}^{j}} $$
-
-where $\dot{\epsilon}_{p}^{j}$ is the rate of the (visco-)plastic strain
-tensor associated with the \(jth\) flow.
-
-### Numerical implementation
-
-#### Implicit resolution
-
-The system of equations to be solved are:
-
-$$ \begin{aligned} \dot{\epsilon}_{el} + \tdepsilonp - \dot{\epsilon}_{to} &= 0 \\ \sstar - R(p) &= 0 \\ \dot{f} - \dot{f}_{\mathrm{growth}} - \sum_i \dot{f}^i_{\mathrm{nuc}}  &=0  \end{aligned}$$
-
-A semi-implicit method is used to solve these equations according to the
-variables $\{\Delta \epsilon_{el}, \Delta p, \Delta f \}$:
+where the different terms can be written as [@mealor_2004]:
 
 $$
-\begin{aligned} 
- \mathcal{R}_{\Delta \epsilon_{el}} = \Delta \epsilon_{el} + (1 - f -\Delta f) \Delta p \underline{n} - \Delta \epsilon_{to} &= 0 \\
- \mathcal{R}_{\Delta p} = \sstar - R(p + \Delta p) &= 0 \\ 
- \mathcal{R}_{\Delta f} =  \Delta f - (1 - f -\Delta f)^2 \Delta p \, \mathrm{trace}\left(\underline{n}\right) - \sum_i \Delta f^i_{\mathrm{nuc}}  &=0
+\begin{aligned}
+\frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta \underline{\varepsilon}_{el}} &=  \underline{\bf{1}} + \theta \Delta p \; \bigg(1 - f \big|_{t+\theta \Delta t}\bigg) \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2}|_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta p} &= \bigg(1 - f \big|_{t+\theta \Delta t}\bigg) \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}|_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}_{el}}}{\partial \Delta f} &= \theta \Delta p \; \bigg( \bigg(1 - f \big|_{t+\theta \Delta t}\bigg) \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f} |_{t+\theta \Delta t} - \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}|_{t+\theta \Delta t} \bigg) \\
+\frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta \underline{\varepsilon}_{el}} &= \theta \; \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}|_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta p} &= - \theta \; \frac{d R(p)}{d p} \\ 
+\frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta f} &= \theta \; \frac{\partial \sigma_{\star}}{\partial f} |_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \underline{\varepsilon}_{el}} &= - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \bigg(\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \bigg) : \underline{1} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial \underline{\sigma}}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p} &= - \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}|_{t+\theta \Delta t} : \underline{1} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial p}       |_{t+\theta \Delta t} - \sum_i f_{\mathrm{nuc}}^i       |_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} &= 1 - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg) \bigg(-2 \; \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} +  \bigg(1 - f|_{t+\theta \Delta t}\bigg) \; \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f}   \bigg) \underline{I} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial f}       |_{t+\theta \Delta t} \\
 \end{aligned}
 $$
 
-where all quantities are evaluated at $t + \theta \Delta t$. Solving
-this system using a Newton-Raphson algorithm requires computing the
-Jacobain matrix:
+Therefore, the definition of a porous model requires to give the following expressions:
 
-$$\left[
-  \begin{array}{lll}
-\displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta \underline{\varepsilon}^e}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta f}}   &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta \underline{\varepsilon}^e}}{\partial \Delta p} }    \\
- \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \underline{\varepsilon}^e} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} }  &  \displaystyle{ \frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p}}      \\
- \displaystyle{ \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta \underline{\varepsilon}^e}}   & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta }}{\partial \Delta f} }  & \displaystyle{  \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta p}}     \\
+$$\left\{\sigma_{\star}, \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}, \frac{\partial \sigma_{\star}}{\partial  \partial f}, \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2}, \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f}     \right\} $$
+
+as well as the following expressions for each nucleation mechanism:
+
+$$\left\{f_{\mathrm{nuc}}^i, \frac{\partial f_{\mathrm{nuc}}^i}{\partial \underline{\sigma}}, \frac{\partial f_{\mathrm{nuc}}^i}{\partial p} , \frac{\partial f_{\mathrm{nuc}}^i}{\partial f}      \right\} $$ 
+In the following, these expressions are detailed for the stress criteria and nucleation formulas currently implemented into the brick.
+
+
+## Stress criteria
+
+Different stress criteria implemented in the brick are described below.
+
+- **Green** [@fritzen_computational_2013]
+
+$$\sigma_{\star} = \sqrt{\sigma_{vM}^{2} + 9 f  \sigma_m^2} $$
+
+where $\displaystyle{\sigma_{vM} = \sqrt{\frac{3}{2} \underline{s} : \underline{s}}}$ is the von Mises equivalent stress, and $\displaystyle{\sigma_m = \frac{1}{3}\mathrm{trace}\left(\underline{\sigma}\right)}$ the mean stress. The first and second order derivatives are:
+
+$$
+\begin{aligned}
+\frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} &= \frac{3 \underline{s} + 6 f \sigma_m \underline{1}}{2\sigma^{\star}} \\
+\frac{\partial \sigma_{\star}}{\partial f} &= \frac{9 \sigma_m^2}{2\sigma^{\star}} \\
+\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2} &= \frac{1}{\sigma_{\star}} \; \bigg(\underline{M} + f \; \underline{1} \otimes \underline{1}) - \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} \otimes \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} \bigg)\\
+\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f}    &= \frac{1}{\sigma_{\star}} \;  \; \bigg( 3 \sigma_m \underline{1} - \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} \frac{\partial \sigma_{\star}}{\partial f}\bigg)\\
+\end{aligned}
+$$
+
+> **Note** This model is a particular case of [@fritzen_computational_2013] and is implemented mainly as a simple working example of a porous stress criterion. 
+
+- **GursonTvergaardNeedleman** [@tvergaardneedleman1984]
+
+$$ S = \left( \frac{\sigma_{vM}}{\sigma_{\star}} \right)^2 + 2 q_1 f_{\star} \cosh{\left( \frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}    \right)} - 1 - q_3 f_{\star}^2  = 0$$ 
+
+which defines implicitly $\sigma^{\star}$, where $\sigma_{vM}$ is the von Mises equivalent stress, and $\sigma_m$ the mean stress. $f_{\star}$ is defined such that :
+
+$$
+f_{\star} = \left\{
+\begin{array}{ll}
+\delta f & \mbox{if } f < f_c \\
+f_c + \delta (f - f_c)  & \mbox{otherwise}
 \end{array}
-\right] $$
+\right. $$
 
-The following assumptions are made to compute the different terms of the Jacobian matrix:
+and :
 
-- The dependence of the material parameters on the state variables are
-  disregarded, unless given explicitly for the user-defined models.
+$$
+\delta = \left\{
+\begin{array}{ll}
+1 & \mbox{si } f < f_c \\
+\frac{\frac{1}{q_1} - f_c }{f_r - f_c}   & \mbox{otherwise}
+\end{array}
+\right. $$
 
-#### Improving the robustness of the numerical integration
+The parameters of the model are:
 
-Newton-Raphson algorithm may fail finding the solution of the non-linear
-system of equations, especially when the time step leads to strong
-increase of the porosity. In order to improve the robustness of the
-numerical integration, two strategies are used:
+$$\left\{q_1,q_2,q_3,f_c,f_r \right\} $$
 
-- In case of non convergence, the system of equations is solved first
-  assuming a fixed porosity, and upon convergence a second time allowing
-  the porosity to vary.
+For $\left\{q_1,q_2,q_3,f_c,f_r \right\} = \left\{1,1,1,+\infty,-\right\}$, Gurson-Tvergaard-Needleman model reduces to the Gurson model [@gurson1977] which has no free parameter.
 
-- If the previous strategy does not lead to convergence, the system of
-  equations is solved first assuming a fixed porosity, and the equation
-  related to porosity is integrated explicitly.
+As $\sigma_{\star}$ is defined implicitly through $S(\underline{\sigma},\sigma_{\star},f) =0$, the first and second order derivatives of the function S are required to compute the first and second order derivatives of $\sigma_{\star}$:
 
-#### Material failure
+$$
+\begin{aligned}
+\frac{\partial S}{\partial \sigma_{\star}} &= -2 \frac{\sigma_{vM}^2}{\sigma_{\star}^3} - \frac{3 q_1 q_2 f_{\star} \sigma_m}{\sigma_{\star}^2}\sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \\
+\frac{\partial S}{\partial {\underline{\sigma}}} &= 3 \frac{\underline{s}}{\sigma_{\star}^2} + \frac{q_1 q_2 f_{\star}}{\sigma_{\star}}\sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1} \\ 
+\frac{\partial S}{\partial f} &= 2 q_1 \delta \cosh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} - 2 q_3 \delta f_{\star}\\
+\frac{\partial^2 S}{\partial \underline{\sigma}^2} &= \frac{2}{\sigma_{\star}^2} \: \underline{\bf{M}} + \frac{ q_1 \: q_2^2 \: f_{\star}}{2 \sigma_{\star}^2} \cosh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1} \otimes \underline{1}\\
+\frac{\partial^2 S}{\partial \underline{\sigma} \partial \sigma_{\star}} &= - \frac{6 \underline{s}}{\sigma_{\star}^3} - \frac{ q_1 \: q_2 \: f_{\star}}{\sigma_{\star}^2} \sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1}   -  \frac{3 \: q_1 \: q_2^2 \: f_{\star} \: \sigma_m}{2 \: \sigma_{\star}^3} \cosh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \underline{1}\\
+\frac{\partial^2 S}{\partial \underline{\sigma} \partial f} &= \frac{q_1 \: q_2 \: \delta}{\sigma_{\star}} \sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)}  \underline{1} \\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial f} &= - \frac{3 \: q_1 \: q_2 \: \delta \: \sigma_m}{\sigma_{\star}^2} \sinh{\left(\frac{3}{2} q_2 \frac{\sigma_m}{\sigma_{\star}}\right)} \\
+\end{aligned}
+$$
+
+The first and second order derivatives of $\sigma_{\star}$ are:
+
+$$\frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} = -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial {\underline{\sigma}}}$$
+
+$$\frac{\partial \sigma_{\star}}{\partial f} = -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial {f}}$$
+
+$$\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2} = - \bigg(\frac{\partial S}{\partial \sigma_{\star}} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \underline{\sigma}^2} \bigg) + \bigg(\frac{\partial S}{\partial \sigma_{\star}} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \underline{\sigma} \partial \sigma_{\star}} \bigg) \bigg(\frac{\partial S}{\partial \underline{\sigma}} \bigg)
+$$
+
+$$\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial \Delta f} = - \bigg(\frac{\partial S}{\partial  \sigma_{\star}} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \underline{\sigma} \partial f} \bigg) + \bigg(\frac{\partial S}{\partial  \sigma_{\star}} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \sigma_{\star} \partial f} \bigg) \bigg(\frac{\partial S}{\partial \underline{\sigma}} \bigg) $$
+
+- **UserDefinedGenericGrowth**
+
+$$  S = A\frac{\sigma_1}{\sigma_{\star}} + B \cosh{\left(  \frac{C \sigma_2}{\sigma^{\star}}    \right)} + D = 0$$ 
+
+which defines implicitly $\sigma_{\star}$. The parameters $\{A,B,C,D\}$
+are user-defined functions of the porosity. The parameters $\{\sigma_1,\sigma_2\}$ are user-defined functions of the stress tensor.
+
+The parameters of the model are thus:
+
+$$\left\{ \sigma_1, \sigma_2, A,B,C,B,\frac{\partial A}{\partial f},\frac{\partial B}{\partial f},\frac{\partial C}{\partial f},\frac{\partial D}{\partial f}, \frac{\partial \sigma_1}{\partial \underline{\sigma}},\frac{\partial \sigma_2}{\partial \underline{\sigma}},\frac{\partial^2 \sigma_1}{\partial \underline{\sigma}^2},\frac{\partial^2 \sigma_2}{\partial \underline{\sigma}^2} \right\} $$
+
+As $\sigma_{\star}$ is defined implicitly through $S(\underline{\sigma},\sigma_{\star},f) =0$, the first and second order derivatives of the function S are required to compute the first and second order derivatives of $\sigma_{\star}$:
+
+$$
+\begin{aligned}
+\frac{\partial S}{\partial \sigma_{\star}} =& -2A \frac{\sigma_1^2}{\sigma_{\star}^3} - \frac{BC\sigma_2}{\sigma_{\star}^2}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} \\
+\frac{\partial S}{\partial B} =& \cosh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} \\
+\frac{\partial S}{\partial \sigma_{1}} =& 2A \frac{\sigma_1}{\sigma_{\star}^2}\\
+\frac{\partial S}{\partial C} =& \frac{B\sigma_{2}}{\sigma_{\star}}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+\frac{\partial S}{\partial \sigma_{2}} =& \frac{BC}{\sigma_{\star}}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+ \frac{\partial S}{\partial D} =& 1\\
+ \frac{\partial S}{\partial A} =& \frac{\sigma_1^2}{\sigma_{\star}^2}\\
+ \end{aligned}
+ $$
+
+$$
+\begin{aligned}
+\frac{\partial^2 S}{\partial \sigma_{1}^2} &=  \frac{2A}{\sigma_{\star}^2} \\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial A} &= -2\frac{\sigma_1^2}{\sigma_{\star}^3}\\
+\frac{\partial^2 S}{\partial \sigma_{2}^2} &= B\left( \frac{C}{\sigma_{\star}} \right)^2\cosh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial B} &= - \frac{C\sigma_2}{\sigma_{\star}^2}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+\frac{\partial^2 S}{\partial \sigma_{1} \partial A} &= 2 \frac{\sigma_1}{\sigma_{\star}^2}\\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial C} &= - \frac{B\sigma_2}{\sigma_{\star}^2}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} - \frac{BC\sigma_2^2}{\sigma_{\star}^3}\cosh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}   \\
+\frac{\partial^2 S}{\partial \sigma_{1} \partial B} &= 0\\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial D} &= 0  \\
+\frac{\partial^2 S}{\partial \sigma_{1} \partial C} &= 0 \\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial \sigma_1} &= -\frac{4A\sigma_1}{\sigma_{\star}^3}  \\
+\frac{\partial^2 S}{\partial \sigma_{1} \partial D} &= 0\\
+\frac{\partial^2 S}{\partial \sigma_{\star} \partial \sigma_2} &=  -\frac{BC}{\sigma_{\star}^2}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} -\frac{BC^2 \sigma_2}{\sigma_{\star}^3}\cosh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} \\
+\frac{\partial^2 S}{\partial \sigma_{2} \partial A} &= 0\\
+\frac{\partial^2 S}{\partial \sigma_{2} \partial B} &= \frac{C}{\sigma_{\star}}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+\frac{\partial^2 S}{\partial \sigma_{2} \partial C} &= \frac{B}{\sigma_{\star}}\sinh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)} + B \sigma_2  \frac{C}{\sigma_{\star}^2}\cosh{\left(C \frac{\sigma_2}{\sigma_{\star}}\right)}\\
+\frac{\partial^2 S}{\partial \sigma_{2} \partial D} &= 0\\
+\end{aligned}
+$$
+
+The first and second order derivatives of $\sigma_{\star}$ are:
+
+\begin{equation}
+  \begin{aligned}
+      \frac{\partial \sigma_{\star}}{\partial \underline{\sigma}}  =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial \underline{\sigma}}  =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1}\left[ \frac{\partial S}{\partial \sigma_1} \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial S}{\partial \sigma_2} \frac{\partial \sigma_2}{\partial \underline{\sigma}} \right] \\
+    \frac{\partial \sigma_{\star}}{\partial f} =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1} \frac{\partial S}{\partial f}  =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1}\left[ \frac{\partial S}{\partial A} \frac{\partial A}{\partial f} + \frac{\partial S}{\partial B} \frac{\partial B}{\partial f} +  \frac{\partial S}{\partial C} \frac{\partial C}{\partial f} + \frac{\partial S}{\partial D} \frac{\partial D}{\partial f}\right] \\
+  \end{aligned}
+\end{equation}
+
+\begin{equation}
+  \begin{aligned}
+    \frac{\partial^2 S}{\partial \sigma_1 \partial f } =& \frac{\partial}{\partial \sigma_1}\left(\frac{\partial S}{\partial A}\frac{\partial A}{\partial f} + \frac{\partial S}{\partial B}\frac{\partial B}{\partial f} + \frac{\partial S}{\partial C}\frac{\partial C}{\partial f} + \frac{\partial S}{\partial D}\frac{\partial D}{\partial f}    \right) \\
+   =&  \frac{\partial^2 S}{\partial A \partial \sigma_1}\frac{\partial A}{\partial f} + \frac{\partial^2 S}{\partial B \partial \sigma_1}\frac{\partial B}{\partial f} + \frac{\partial^2 S}{\partial C \partial \sigma_1}\frac{\partial C}{\partial f} + \frac{\partial^2 S}{\partial D \partial \sigma_1}\frac{\partial D}{\partial f} \\ 
+    \frac{\partial^2 S}{\partial \sigma_2 \partial f } =& \frac{\partial}{\partial \sigma_2}\left(\frac{\partial S}{\partial A}\frac{\partial A}{\partial f} + \frac{\partial S}{\partial B}\frac{\partial B}{\partial f} + \frac{\partial S}{\partial C}\frac{\partial C}{\partial f} + \frac{\partial S}{\partial D}\frac{\partial D}{\partial f}    \right) \\
+   =&  \frac{\partial^2 S}{\partial A \partial \sigma_2}\frac{\partial A}{\partial f} + \frac{\partial^2 S}{\partial B \partial \sigma_2}\frac{\partial B}{\partial f} + \frac{\partial^2 S}{\partial C \partial \sigma_2}\frac{\partial C}{\partial f} + \frac{\partial^2 S}{\partial D \partial \sigma_2}\frac{\partial D}{\partial f} \\    
+    \frac{\partial^2 S}{\partial \sigma_{\star} \partial f } =& \frac{\partial}{\partial \sigma_\star}\left(\frac{\partial S}{\partial A}\frac{\partial A}{\partial f} + \frac{\partial S}{\partial B}\frac{\partial B}{\partial f} + \frac{\partial S}{\partial C}\frac{\partial C}{\partial f} + \frac{\partial S}{\partial D}\frac{\partial D}{\partial f}    \right) \\
+   =&  \frac{\partial^2 S}{\partial A \partial \sigma_{\star}}\frac{\partial A}{\partial f} + \frac{\partial^2 S}{\partial B \partial \sigma_{\star}}\frac{\partial B}{\partial f} + \frac{\partial^2 S}{\partial C \partial \sigma_{\star}}\frac{\partial C}{\partial f} + \frac{\partial^2 S}{\partial D \partial \sigma_{\star}}\frac{\partial D}{\partial f} \\
+%   \frac{\partial^2 S}{\partial \underline{\sigma} \partial f } =& \frac{\partial}{\partial f}\left( \frac{\partial S}{\partial \sigma_1}\frac{\partial \sigma_1}{\partial \underline{\sigma}} +\frac{\partial S}{\partial \sigma_2}\frac{\partial \sigma_2}{\partial \underline{\sigma}}     \right) = \frac{\partial^2 S}{\partial \sigma_1 \partial f}\frac{\partial \sigma_1}{\partial \underline{\sigma}} +\frac{\partial^2 S}{\partial \sigma_2 \partial f}\frac{\partial \sigma_2}{\partial \underline{\sigma}} \\
+%   =& \frac{\partial \sigma_1}{\partial \underline{\sigma}}\left( \frac{\partial^2 S}{\partial A \partial \sigma_{1}}\frac{\partial A}{\partial f} + \frac{\partial^2 S}{\partial B \partial \sigma_{1}}\frac{\partial B}{\partial f} + \frac{\partial^2 S}{\partial C \partial \sigma_{1}}\frac{\partial C}{\partial f} + \frac{\partial^2 S}{\partial D \partial \sigma_{1}}\frac{\partial D}{\partial f}   \right) \\
+%    +& \frac{\partial \sigma_2}{\partial \underline{\sigma}}\left( \frac{\partial^2 S}{\partial A \partial \sigma_{2}}\frac{\partial A}{\partial f} + \frac{\partial^2 S}{\partial B \partial \sigma_{2}}\frac{\partial B}{\partial f} + \frac{\partial^2 S}{\partial C \partial \sigma_{2}}\frac{\partial C}{\partial f} + \frac{\partial^2 S}{\partial D \partial \sigma_{2}}\frac{\partial D}{\partial f}   \right)\\
+        \frac{\partial^2 S}{\partial \underline{\sigma} \partial \sigma_{\star} } =& \frac{\partial}{\partial \sigma_{\star}}\left( \frac{\partial S}{\partial \sigma_1}\frac{\partial \sigma_1}{\partial \underline{\sigma}} +\frac{\partial S}{\partial \sigma_2}\frac{\partial \sigma_2}{\partial \underline{\sigma}}     \right)  \\
+     =& \frac{\partial^2 S}{\partial \sigma_1 \partial \sigma_{\star}}\frac{\partial \sigma_1}{\partial \underline{\sigma}} +\frac{\partial^2 S}{\partial \sigma_2 \partial \sigma_{\star}}\frac{\partial \sigma_2}{\partial \underline{\sigma}}   \\   
+   \end{aligned}
+\end{equation}   
+
+
+\begin{equation}
+  \begin{aligned}
+    \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f} =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1}\left[ \frac{\partial^2 S}{\partial \sigma_1 \partial f} \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial^2 S}{\partial \sigma_2 \partial f} \frac{\partial \sigma_2}{\partial \underline{\sigma}} \right] \\
+    +& \frac{\partial^2 S}{\partial \sigma_{\star} \partial f}\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-2}\left[ \frac{\partial S}{\partial \sigma_1} \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial S}{\partial \sigma_2} \frac{\partial \sigma_2}{\partial \underline{\sigma}} \right] \\
+    \frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2} =& -\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-1}\left[ \frac{\partial S}{\partial \sigma_1 } \frac{\partial^2 \sigma_1}{\partial \underline{\sigma}^2} + \frac{\partial S}{\partial \sigma_2} \frac{\partial^2 \sigma_2}{\partial \underline{\sigma}^2} +  \frac{\partial^2 S}{\partial \sigma_{1}^2} \left( \frac{\partial \sigma_1}{\partial \underline{\sigma}}  \right)^2 +  \frac{\partial^2 S}{\partial \sigma_{2}^2} \left( \frac{\partial \sigma_2}{\partial \underline{\sigma}}  \right)^2       \right] \\
+   +&  \left( \frac{\partial^2 S}{\partial \sigma_{\star} \partial \sigma_1} \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial^2 S}{\partial \sigma_{\star} \partial \sigma_2} \frac{\partial \sigma_2}{\partial \underline{\sigma}}    \right)\left( \frac{\partial S}{\partial \sigma_{\star}} \right)^{-2} \left[ \frac{\partial S}{\partial \sigma_1 } \frac{\partial \sigma_1}{\partial \underline{\sigma}} + \frac{\partial S}{\partial \sigma_2} \frac{\partial \sigma_2}{\partial \underline{\sigma}} \right]
+    \end{aligned}
+\end{equation}
+
+> **Note** Many models developped for porous materials and accounting for anisotropy and void shape effects can be recasted into such generic form of the stress criterion, such as [@benzergabesson2001], [@madou2012a], [@morin2015], [@paux2018]
+
+- **UserDefinedGenericNeckingCoalescence**
+
+$$ \sigma_{\star} = A \sigma_I$$
+
+where $\sigma_I$ is the maximal principal stress. The parameter A
+is a user-defined function of the porosity.
+
+The parameters of the model are thus:
+
+$$\left\{A, \frac{\partial A}{\partial f}     \right\}$$
+
+The first and second order derivatives of $\sigma_{\star}$ are:
+
+$$
+\begin{aligned}
+\frac{\partial \sigma_{\star}}{\partial \underline{\sigma}} &= A e_I \otimes e_I\\
+\frac{\partial \sigma_{\star}}{\partial f} &= \frac{\partial A}{\partial f} \sigma_I\\
+\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma}^2} &= \\
+\frac{\partial^2 \sigma_{\star}}{\partial \underline{\sigma} \partial f} &= \frac{\partial A}{\partial f}e_I \otimes e_I \\
+\end{aligned}
+$$
+
+where $e_I$ is the eigenvector associated with $\sigma_I$.
+
+## Nucleation terms
+
+Different nucleation terms are available and are described below. Multiple nucleation terms can be used simultaneously.
+
+- **Chu-Needleman strain based** [@chuneedleman1980]
+
+$$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\left( -\frac{1}{2} \left(\frac{p - \epsilon_N}{s_N} \right)^2  \right)     }$$
+
+where $\{f_N,s_N,\epsilon_N\}$ are material parameters, and $p$ is thematrix  equivalent plastic strain.
+
+$$
+\begin{aligned}
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \underline{\sigma}} &= \underline{0} \\
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} &=  -\frac{f_N}{s_N^2 \sqrt{2\pi}} \left(\frac{p - \epsilon_N}{s_N} \right) \exp{\left( -\frac{1}{2} \left(\frac{p - \epsilon_N}{s_N} \right)^2  \right)     }  \\
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} &= 0 \\
+\end{aligned}
+$$
+
+- **Chu-Needleman stress based** [@chuneedleman1980]
+
+$$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\left( -\frac{1}{2} \left(\frac{\sigma_I - \sigma_N}{s_N} \right)^2  \right)     }$$
+
+where $\{f_N,s_N,\sigma_N\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \underline{\sigma}} = -\frac{f_N}{s_N^2 \sqrt{2\pi}} \left(\frac{\sigma_I - \sigma_N}{s_N} \right) \exp{\left( -\frac{1}{2} \left(\frac{\sigma_I - \sigma_N}{s_N} \right)^2  \right)     } e_I \otimes e_I $$
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} = 0  $$
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} = 0 $$
+
+
+- **Power-Law strain based**
+
+$$\dot{f}_{\mathrm{nuc}} = f_N \left<\frac{p}{\epsilon_N} - 1 \right>^m  \ \ \ \ \ \mathrm{if}\ \ p \leq p_{max} \ \ \mathrm{and}\ \ f_{\mathrm{nuc}} \leq f_{\mathrm{nuc}}^{max} $$
+
+where $\{f_N,m,\epsilon_N,p_{max},f_{\mathrm{nuc}}^{max} \}$ are material parameters, and $p$ is the matrix  equivalent plastic strain.
+
+$$
+\begin{aligned}
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \underline{\sigma}} &= \underline{0} \\
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} &= \frac{m f_N}{\epsilon_N} \left<\frac{p}{\epsilon_N} - 1 \right>^{m-1} \\
+\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} &= 0 \\
+\end{aligned}
+$$
+
+- **Power-Law stress based**
+
+$$\dot{f}_{\mathrm{nuc}} = f_N \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^m   \ \ \ \ \ \mathrm{if}\ \ \sigma_I \leq \sigma_I^{max} \ \ \mathrm{and}\ \ f_{\mathrm{nuc}} \leq f_{\mathrm{nuc}}^{max} $$
+
+where $\{f_N,m,\sigma_N,\sigma_I^{max},f_{\mathrm{nuc}}^{max}\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \underline{\sigma}} = \frac{m f_N}{\sigma_N} \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^{m-1} e_I \otimes e_I $$
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} = 0 $$
+
+$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} = 0 $$
+
+
+\def\doubleunderline#1{\underline{\underline{#1}}}
+
+## Improving the robustness of the numerical integration
+
+Newton-Raphson algorithm may fail finding the solution of the non-linear system of equations, especially when the time step leads to strong increase of the porosity. In order to improve the robustness of the numerical integration, two strategies are used:
+
+- In case of non convergence, the system of equations is solved first assuming a fixed porosity, and upon convergence a second time allowing the porosity to vary.
+
+- If the previous strategy does not lead to convergence, the system of equations is solved first assuming a fixed porosity, and the equation related to porosity is integrated explicitly.
+
+## Material failure
 
 ## Design choices
 
