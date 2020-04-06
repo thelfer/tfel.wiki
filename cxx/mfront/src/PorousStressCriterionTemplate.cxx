@@ -44,6 +44,11 @@ __StressCriterionName__StressCriterion::getOptions() const {
   return opts;
 } // end of __StressCriterionName__StressCriterion::getOptions()
 
+StressCriterion::PorosityEffectOnFlowRule
+__StressCriterionName__StressCriterion::getPorosityEffectOnFlowRule() const {
+  return StressCriterion::STANDARD_POROSITY_CORRECTION_ON_FLOW_RULE;
+}  // end of __StressCriterionName__StressCriterion::getPorosityEffectOnFlowRule()
+
 __StressCriterionName__StressCriterion::
     ~__StressCriterionName__StressCriterion() = default;
 

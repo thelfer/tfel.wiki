@@ -35,6 +35,8 @@ struct __StressCriterionName__StressCriterion : StandardPorousStressCriterionBas
 
   std::vector<OptionDescription> getOptions() const override;
 
+  PorosityEffectOnFlowRule getPorosityEffectOnFlowRule() const override;
+
   //! \brief destructor
   ~__StressCriterionName__StressCriterion() override;
 }; // end of struct __StressCriterionName__StressCriterion

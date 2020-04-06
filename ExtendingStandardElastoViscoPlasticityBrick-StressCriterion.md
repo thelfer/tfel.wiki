@@ -93,7 +93,7 @@ we assume that the shell is `bash`.
 The header files `StressCriterionTemplate.hxx` and
 `StressCriterionTemplate.ixx` are placed in a subdirectory called
 `include/TFEL/Material` and renamed respectively
-`Green1972StressCriterion.hxx` and `Green1972StressCriterion.ixx`.
+`Green1972TestStressCriterion.hxx` and `Green1972TestStressCriterion.ixx`.
 
 The `MFront` template files must be copied in the working directory and
 renamed appropriatly.
@@ -105,13 +105,13 @@ This can be done by taping the following commands in the terminal (under
 $ mkdir -p include/TFEL/Material
 $ mkdir -p tests/test1
 $ mv StressCriterionTemplate.hxx \
-     include/TFEL/Material/Green1972StressCriterion.hxx
+     include/TFEL/Material/Green1972TestStressCriterion.hxx
 $ mv StressCriterionTemplate.ixx \
-     include/TFEL/Material/Green1972StressCriterion.ixx
+     include/TFEL/Material/Green1972TestStressCriterion.ixx
 $ mv StressCriterionTest.mfront \
-     tests/test1/Green1972PerfectPlasticity.mfront
+     tests/test1/Green1972TestPerfectPlasticity.mfront
 $ mv StressCriterionTest_NumericalJacobian.mfront \
-     tests/test2/Green1972PerfectPlasticity_NumericalJacobian.mfront
+     tests/test2/Green1972TestPerfectPlasticity_NumericalJacobian.mfront
 ~~~~
 
 The working directory is thus organized as follows:
@@ -122,7 +122,7 @@ In all those files, we now replace
 
 - `__Author__` by `Thomas Helfer, Jérémy Hure, Mohamed Shokeir`
 - `__Date__` by `24/03/2019`
-- `__StressCriterionName__` by `Green1972`
+- `__StressCriterionName__` by `Green1972Test`
 - `__STRESS_CRITERION_NAME__` by `GREEN_1972`
 
 You may use your favourite text-editor to do this or use the following
@@ -133,7 +133,7 @@ for f in $(find . -type f);                                        \
 do sed -i                                                          \
   -e 's|__Author__|Thomas Helfer, Jérémy Hure, Mohamed Shokeir|g;' \
   -e 's|__Date__|24/03/2020|g;'                                    \
-  -e 's|__StressCriterionName__|Green1972|g;'                      \
+  -e 's|__StressCriterionName__|Green1972Test|g;'                      \
   -e 's|__STRESS_CRITERION_NAME__|GREEN_1972|g' $f ;               \
 done
 ~~~~
@@ -154,7 +154,7 @@ appropriately the first lines to match your need and run it.
 > ~~~~{.sh}
 > mfront -I $(pwd)/../../include --obuild \
 >        --interface=generic        \
->        Green1972PerfectPlasticity.mfront
+>        Green1972TestPerfectPlasticity.mfront
 > ~~~~
 >
 > Note the `-I $(pwd)/../../include` flags which allows `MFront` to find the
@@ -189,33 +189,33 @@ chmod +x generate.sh
 ./generate.sh
 ~~~~
 
-##### Modifying the `Green1972StressCriterionParameters` data structure
+##### Modifying the `Green1972TestStressCriterionParameters` data structure
 
-The `Green1972StressCriterionParameters` data structure, declared in
-`Green1972StressCriterion.hxx`, must contain the
+The `Green1972TestStressCriterionParameters` data structure, declared in
+`Green1972TestStressCriterion.hxx`, must contain the
 values of the \(F\) and \(G\) material parameters.
 
 We modify it as follows:
 
 ~~~~{.cxx}
 template <typename StressStensor>
-struct Green1972StressCriterionParameters {
+struct Green1972TestStressCriterionParameters {
   //! a simple alias
-  using real = Green1972BaseType<StressStensor>;
+  using real = Green1972TestBaseType<StressStensor>;
   //! \brief \f$F\f$ material property
   real F;
   //! \brief \f$C\f$ material property
   real C;
-};  // end of struct Green1972StressCriterionParameters
+};  // end of struct Green1972TestStressCriterionParameters
 ~~~~
 
 The output stream operator must now be implemented in the
-`Green1972StressCriterion.ixx` file:
+`Green1972TestStressCriterion.ixx` file:
 
 ~~~~{.cxx}
 template <typename StressStensor>
 std::ostream &operator<<(std::ostream &os,
-                         const Green1972StressCriterionParameters<StressStensor> &p) {
+                         const Green1972TestStressCriterionParameters<StressStensor> &p) {
   os << "{F: " << p.F << ", C: " << p.C << "}";
   return os;
 } // end of operator<<
@@ -223,25 +223,25 @@ std::ostream &operator<<(std::ostream &os,
 
 This operator is useful when compiling `MFront` files in `debug` mode.
 
-##### Implementing the `computeGreen1972Stress` function
+##### Implementing the `computeGreen1972TestStress` function
 
-The `computeGreen1972Stress` function is implemented in the
-`Green1972StressCriterion.ixx` file.
+The `computeGreen1972TestStress` function is implemented in the
+`Green1972TestStressCriterion.ixx` file.
 
 Following the definition of the equivalent stress, this implementation
 is straightforward:
 
 ~~~~{.cxx}
 template <typename StressStensor>
-Green1972StressType<StressStensor> computeGreen1972Stress(
+Green1972TestStressType<StressStensor> computeGreen1972TestStress(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressType<StressStensor> seps) {
+    const Green1972TestStressCriterionParameters<StressStensor>& p,
+    const Green1972TestStressType<StressStensor> seps) {
   const auto s  = deviator(sig);
   const auto tr = trace(sig);
   return std::sqrt(3 * (p.C) * (s | s) / 2 + //
                    (p.F) * tr * tr);
-}  // end of computeGreen1972YieldStress
+}  // end of computeGreen1972TestYieldStress
 ~~~~
 
 > **Note**
@@ -249,7 +249,7 @@ Green1972StressType<StressStensor> computeGreen1972Stress(
 > It is worth trying to recompile the `MFront` file at this stage to see
 > if one did not introduce any error in the `C++` code.
 
-##### Implementing the `computeGreen1972StressNormal` function
+##### Implementing the `computeGreen1972TestStressNormal` function
 
 This function computes the equivalent stress and its normal. The
 expression of the normal is:
@@ -265,13 +265,13 @@ implementation:
 
 ~~~~{.cxx}
 template <typename StressStensor>
-std::tuple<Green1972StressType<StressStensor>,
-           Green1972StressNormalType<StressStensor>>
-computeGreen1972StressNormal(
+std::tuple<Green1972TestStressType<StressStensor>,
+           Green1972TestStressNormalType<StressStensor>>
+computeGreen1972TestStressNormal(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressType<StressStensor> seps) {
-  constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
+    const Green1972TestStressCriterionParameters<StressStensor>& p,
+    const Green1972TestStressType<StressStensor> seps) {
+  constexpr const auto id = Green1972TestStressNormalType<StressStensor>::Id();
   const auto s = deviator(sig);
   const auto tr = trace(sig);
   const auto seq = std::sqrt(3 * (p.C) * (s | s) / 2 + //
@@ -280,7 +280,7 @@ computeGreen1972StressNormal(
   const auto n = eval(iseq * ((3 * (p.C)) / 2 * s + //
                               (p.F) * tr * id));
   return {seq, n};
-}  // end of computeGreen1972StressNormal
+}  // end of computeGreen1972TestStressNormal
 ~~~~
 
 > **Note**
@@ -290,7 +290,7 @@ computeGreen1972StressNormal(
 > `@InitLocalVarialbes` block to initialize the parameters of
 > stress criterion.
 
-##### Implementing the `computeGreen1972StressSecondDerivative` function
+##### Implementing the `computeGreen1972TestStressSecondDerivative` function
 
 This function computes the equivalent stress, its normal and the
 derivative of the normal (i.e. the second derivative of the equivalent
@@ -302,23 +302,23 @@ The expression of the derivative of the normal is:
 \deriv{\tenseur{n}}{\sigma}=\Frac{1}{\sigmaeq}\,\paren{\Frac{3}{2}\,C\,\,\tenseurq{I}+\paren{F-\paren{\Frac{C}{2}}}\,\tenseur{I}\,\otimes\,\tenseur{I}-\tenseur{n}\,\otimes\,\tenseur{n}}
 \]
 
-The implementation of the `computeGreen1972StressSecondDerivative`
+The implementation of the `computeGreen1972TestStressSecondDerivative`
 function is then:
 
 ~~~~{.cxx}
 template <typename StressStensor>
-std::tuple<Green1972StressType<StressStensor>,
-           Green1972StressNormalType<StressStensor>,
-           Green1972StressSecondDerivativeType<StressStensor>>
-computeGreen1972StressSecondDerivative(
+std::tuple<Green1972TestStressType<StressStensor>,
+           Green1972TestStressNormalType<StressStensor>,
+           Green1972TestStressSecondDerivativeType<StressStensor>>
+computeGreen1972TestStressSecondDerivative(
     const StressStensor& sig,
-    const Green1972StressCriterionParameters<StressStensor>& p,
-    const Green1972StressType<StressStensor> seps) {
+    const Green1972TestStressCriterionParameters<StressStensor>& p,
+    const Green1972TestStressType<StressStensor> seps) {
   // a simple alias to the underlying numeric type
-  using real = Green1972BaseType<StressStensor>;
+  using real = Green1972TestBaseType<StressStensor>;
   // space dimension deduced from the type of the stress tensor
   constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;                           
-  constexpr const auto id = Green1972StressNormalType<StressStensor>::Id();
+  constexpr const auto id = Green1972TestStressNormalType<StressStensor>::Id();
   constexpr const auto id4 = tfel::math::st2tost2<N,real>::Id();
   const auto s = deviator(sig);
   const auto tr = trace(sig);
@@ -331,7 +331,7 @@ computeGreen1972StressSecondDerivative(
       ((3 * p.C / 2) * id4 + (p.F - p.C / 2) * (id ^ id) - (n ^ n)) *
       iseq;
   return {seq, n, dn};
-}  // end of computeGreen1972SecondDerivative
+}  // end of computeGreen1972TestSecondDerivative
 ~~~~
 
 ##### Modifying the `MFront` implementations
@@ -367,8 +367,8 @@ At this stage, your implementations are fully functional. Go in the
 
 ~~~~{.sh}
 $ mfront -I $(pwd)/../../include --obuild --interface=generic \
-         Green1972PerfectPlasticity.mfront              \
-         Green1972PerfectPlasticity_NumericalJacobian.mfront
+         Green1972TestPerfectPlasticity.mfront              \
+         Green1972TestPerfectPlasticity_NumericalJacobian.mfront
 ~~~~
 
 One may test it under a simple tensile test:
@@ -383,7 +383,7 @@ One may test it under a simple tensile test:
 };
 
 @MaximumNumberOfSubSteps 1;
-@Behaviour<generic> 'src/libBehaviour.so' 'Green1972PerfectPlasticity';
+@Behaviour<generic> 'src/libBehaviour.so' 'Green1972TestPerfectPlasticity';
 
 // external state variables
 @ExternalStateVariable 'Temperature' 293.15;
@@ -416,7 +416,7 @@ This test allows checking that:
 
 ~~~~{.bash} 
 $ mfront -I $(pwd)/../../include --obuild --interface=generic \
-         Green1972PerfectPlasticity.mfront              \
+         Green1972TestPerfectPlasticity.mfront              \
          --@CompareToNumericalJacobian=true             \
          --@PerturbationValueForNumericalJacobianComputation=1.e-8
 ~~~~
@@ -426,7 +426,7 @@ $ mfront -I $(pwd)/../../include --obuild --interface=generic \
 
 ~~~~{.bash} 
 $ mfront -I $(pwd)/../../include --obuild --interface=generic \
-         Green1972PerfectPlasticity.mfront --debug
+         Green1972TestPerfectPlasticity.mfront --debug
 ~~~~
 
 - The convergence of `MTest` is quadratic, i.e. that the consistent
@@ -434,7 +434,7 @@ $ mfront -I $(pwd)/../../include --obuild --interface=generic \
   the jacobian of the implicit system is correct):
 
 ~~~~{.bash}
-$ mtest Green1972PerfectPlasticity.mtest                   \
+$ mtest Green1972TestPerfectPlasticity.mtest                   \
         --@CompareToNumericalTangentOperator=true          \
         --@NumericalTangentOperatorPerturbationValue=1.e-8 \
         --@TangentOperatorComparisonCriterium=1
@@ -472,14 +472,14 @@ In our case, one shall only implement the `getOptions` methods to
 declare the `F` and `C` coefficients.
 
 ~~~~{.cxx}
-std::vector<OptionDescription> Green1972StressCriterion::getOptions() const {
+std::vector<OptionDescription> Green1972TestStressCriterion::getOptions() const {
   auto opts = StressCriterionBase::getOptions();
   opts.emplace_back("F", "First stress criterion coefficient",
                     OptionDescription::MATERIALPROPERTY);
   opts.emplace_back("C", "Second stress criterion coefficient",
                     OptionDescription::MATERIALPROPERTY);
   return opts;
-} // end of Green1972StressCriterion::getOptions()
+} // end of Green1972TestStressCriterion::getOptions()
 ~~~~
 
 > **Note**
@@ -499,7 +499,7 @@ std::vector<OptionDescription> Green1972StressCriterion::getOptions() const {
 > environment. In particular, we assume that you use `g++` as your
 > `C++` compilers. This can easily be changed to match your needs.
 
-The `Green1972StressCriterion.cxx` can now be compiled in a plugin as
+The `Green1972TestStressCriterion.cxx` can now be compiled in a plugin as
 follows. Go in the `mfront/src` directory and type:
 
 ~~~~{.sh}
@@ -507,26 +507,26 @@ $ g++ -I ../include/ `tfel-config --includes `            \
       `tfel-config --oflags --cppflags --compiler-flags`  \
       -DMFRONT_ADITIONNAL_LIBRARY                         \
       `tfel-config --libs` -lTFELMFront                   \
-      --shared -fPIC Green1972StressCriterion.cxx         \
+      --shared -fPIC Green1972TestStressCriterion.cxx         \
       -o libAdditionalStressCriteria.so
 ~~~~
 
 The calls to `tfel-config` allows retrieving the paths to the `TFEL`
 headers and libraries. The `MFRONT_ADITIONNAL_LIBRARY` flag activate a
 portion of the source file whose only purpose is to register the
-`Green1972` stress criterion in an abstract factory.
+`Green1972Test` stress criterion in an abstract factory.
 
 #### Testing the plugin
 
 To test the plugin, go in the `tests/test2` directory.
 
-Create a file `Green1972PerfectPlasticity.mfront` with the following
+Create a file `Green1972TestPerfectPlasticity.mfront` with the following
 content:
 
 ~~~~{.cxx}
 @DSL Implicit;
 
-@Behaviour Green1972PerfectPlasticity;
+@Behaviour Green1972TestPerfectPlasticity;
 @Author Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
 @Date 25 / 03 / 2020;
 @Description {
@@ -542,7 +542,7 @@ content:
     young_modulus : 200e9,
     poisson_ratio : 0.3},
   inelastic_flow : "Plastic" {
-    criterion : "Green1972" {
+    criterion : "Green1972Test" {
       C : 0.8,
       F : 0.2},
     isotropic_hardening : "Linear" {
@@ -556,7 +556,7 @@ This file can be compiled as follows:
 ~~~~{.sh}
 $ MFRONT_ADDITIONAL_LIBRARIES=../../mfront/src/libAdditionalStressCriteria.so \
   mfront -I $(pwd)/../../include/ --obuild --interface=generic                \
-  Green1972PerfectPlasticity.mfront
+  Green1972TestPerfectPlasticity.mfront
 ~~~~
 
 This implementation can be checked with the same `MTest` file than in
