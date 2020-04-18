@@ -109,9 +109,9 @@ where $f$ is the porosity, $p$ the equivalent plastic strain in the matrix.
 > $$
 
 The evolution of porosity is composed of two terms: one due to plastic
-flow and another one due to nucleation $f^i_{\mathrm{nuc}}$:
+flow and another one due to nucleation $A_n^i dp$:
 
-$$\dot{f} = (1 - f)\trace{\tdepsilonp} + \sum_i \dot{f}^i_{\mathrm{nuc}} \dot{p}$$
+$$\dot{f} = (1 - f)\trace{\tdepsilonp} + \sum_i A_n^i \dot{p}$$
 
 The first term describes the incompressibility of the matrix under the
 assumption that the change of volume associated with the elastic part of
@@ -125,7 +125,7 @@ $$
 \begin{aligned} 
 \tdepsilonel + \tdepsilonp - \tdepsilonto &= 0 \\
 \sstar - R(p) &= 0 \\ 
-\dot{f} - (1 - f)\trace{\tdepsilonp} - \sum_i \dot{f}^i_{\mathrm{nuc}} \dot{p}  &=0
+\dot{f} - (1 - f)\trace{\tdepsilonp} - \sum_i A_n^i \dot{p}  &=0
 \end{aligned}
 $$
 
@@ -135,7 +135,7 @@ variables $\{\Delta \epsilon_{el}, \Delta p, \Delta f \}$:
 $$
 \begin{aligned}
 \mathcal{R}_{\Delta \tepsilonel} = \Delta \tepsilonel + (1 - f \big|_{t+\theta \Delta t}) \Delta p \, \frac{\partial \sstar}{\partial \tsigma}\big|_{t+\theta \Delta t} - \Delta \underline{\epsilon}_{to} &= 0 \\ \mathcal{R}_{\Delta p} = \sstar - R(p\big|_{t+\theta \Delta t}) &= 0 \\
-\mathcal{R}_{\Delta f} =  \Delta f - (1 - f\big|_{t+\theta \Delta t})^2 \Delta p \, \trace{\frac{\partial \sstar}{\partial \tsigma}\big|_{t+\theta \Delta t}} - \sum_i  f^i_{\mathrm{nuc}}\big|_{t+\theta \Delta t} \Delta p  &=0
+\mathcal{R}_{\Delta f} =  \Delta f - (1 - f\big|_{t+\theta \Delta t})^2 \Delta p \, \trace{\frac{\partial \sstar}{\partial \tsigma}\big|_{t+\theta \Delta t}} - \sum_i  A_n^i\big|_{t+\theta \Delta t} \Delta p  &=0
 \end{aligned}
 $$
 
@@ -161,9 +161,9 @@ $$
 \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta \tepsilonel} &= \theta \; \frac{\partial \sstar}{\partial \tsigma}|_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
 \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta p} &= - \theta \; \frac{d R(p)}{d p} \\ 
 \frac{\partial \mathcal{R}_{\Delta p}}{\partial \Delta f} &= \theta \; \frac{\partial \sstar}{\partial f} |_{t+\theta \Delta t} \\
-\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \tepsilonel} &= - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \bigg(\frac{\partial^2 \sstar}{\partial \tsigma^2}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \bigg) : \underline{1} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial \tsigma}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
-\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p} &= - \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \frac{\partial \sstar}{\partial \tsigma}|_{t+\theta \Delta t} : \underline{1} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial p}       |_{t+\theta \Delta t} - \sum_i f_{\mathrm{nuc}}^i       |_{t+\theta \Delta t} \\
-\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} &= 1 - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg) \bigg(-2 \; \frac{\partial \sstar}{\partial \tsigma} +  \bigg(1 - f|_{t+\theta \Delta t}\bigg) \; \frac{\partial^2 \sstar}{\partial \tsigma \partial f}   \bigg) \underline{I} - \theta \Delta p \sum_i \frac{\partial f_{\mathrm{nuc}}^i}{\partial f}       |_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta \tepsilonel} &= - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \bigg(\frac{\partial^2 \sstar}{\partial \tsigma^2}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \bigg) : \underline{1} - \theta \Delta p \sum_i \frac{\partial A_n^i}{\partial \tsigma}       |_{t+\theta \Delta t} : \underline{\bf{D}}|_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta p} &= - \bigg(1 - f|_{t+\theta \Delta t}\bigg)^2 \; \frac{\partial \sstar}{\partial \tsigma}|_{t+\theta \Delta t} : \underline{1} - \theta \Delta p \sum_i \frac{\partial A_n^i}{\partial p}       |_{t+\theta \Delta t} - \sum_i A_n^i       |_{t+\theta \Delta t} \\
+\frac{\partial \mathcal{R}_{\Delta f}}{\partial \Delta f} &= 1 - \theta \; \Delta p \; \bigg(1 - f|_{t+\theta \Delta t}\bigg) \bigg(-2 \; \frac{\partial \sstar}{\partial \tsigma} +  \bigg(1 - f|_{t+\theta \Delta t}\bigg) \; \frac{\partial^2 \sstar}{\partial \tsigma \partial f}   \bigg) \underline{I} - \theta \Delta p \sum_i \frac{\partial A_n^i}{\partial f}       |_{t+\theta \Delta t} \\
 \end{aligned}
 $$
 
@@ -173,7 +173,7 @@ $$\left\{\sstar, \frac{\partial \sstar}{\partial \tsigma}, \frac{\partial \sstar
 
 as well as the following expressions for each nucleation mechanism:
 
-$$\left\{f_{\mathrm{nuc}}^i, \frac{\partial f_{\mathrm{nuc}}^i}{\partial \tsigma}, \frac{\partial f_{\mathrm{nuc}}^i}{\partial p} , \frac{\partial f_{\mathrm{nuc}}^i}{\partial f}      \right\} $$ 
+$$\left\{A_n^i, \frac{\partial A_n^i}{\partial \tsigma}, \frac{\partial A_n^i}{\partial p} , \frac{\partial A_n^i}{\partial f}      \right\} $$ 
 In the following, these expressions are detailed for the stress criteria and nucleation formulas currently implemented into the brick.
 
 ## Stress criteria
@@ -251,6 +251,46 @@ $$\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\part
 $$
 
 $$\frac{\partial^2 \sstar}{\partial \tsigma \partial \Delta f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \sstar \partial f} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg) $$
+
+
+- **RousselierTanguyBesson** [@tanguybesson2002]
+
+$$ S = \frac{\sigma_{vM}}{(1- f )\sstar} + \frac{2}{3} f D_R \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} - 1  = 0$$ 
+
+The effective stress $\sstar$ which is solution of this equation is:
+
+$$\sstar = \frac{q_R \sigma_{vM}}{(1 - f) \paren{q_R - \frac{2}{3T}L\paren{q_R D_R f T \exp{\paren{\frac{3}{2} q_R T}}}}} $$ 
+
+where $L$ is the Lambert function, and $T = \sigma_m / \sigma_{vM}$ the stress triaxiality. The parameters of the model are:
+
+$$\left\{q_R,D_R \right\} $$
+
+The first and second order derivatives of $\sstar$ are computed using $S(\tsigma,\sstar,f) =0$, which requires the first and second order derivatives of the function S:
+
+$$
+\begin{aligned}
+\frac{\partial S}{\partial \sstar} &= -\frac{\sigma_{vM}}{(1- f )\sstar^2} - f D_R q_R \frac{\sigma_{m}}{(1- f )\sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}\\
+\frac{\partial S}{\partial {\tsigma}} &= \frac{3}{2}\frac{\underline{s}}{(1- f ) \sigma_{vM} \sstar} + \frac{f D_R q_R}{3} \frac{\underline{1}}{(1- f )\sstar} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \\ 
+\frac{\partial S}{\partial f} &= \frac{\sigma_{vM}}{\sstar (1-f)^2} + \frac{2}{3} D_R \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \paren{1 + \frac{3 f q_R \sigma_m}{2 \sstar (1-f)^2}    } \\
+\frac{\partial^2 S}{\partial \tsigma^2} &= \frac{3}{2(1-f)\sstar \sigma_{vM} }    \paren{ \frac{2}{3} \underline{\bf{M}} - \frac{3}{2} \frac{\underline{s}}{\sigma_{vM}}  \otimes \frac{\underline{s}}{\sigma_{vM}} } + \frac{f D_R q_R^2 }{6 (1-f)^2 \sstar^2} \underline{1} \otimes \underline{1}   \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}\\
+\frac{\partial^2 S}{\partial \tsigma \partial \sstar } &=  - \frac{3 \underline{s}}{2 (1-f) \sigma_{vM} \sstar^2 }  - \paren{1 + \frac{3 q_R \sigma_m}{2 (1- f) \sstar}} \frac{f D_R q_R}{3 (1-f) \sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \underline{1}\\
+\frac{\partial^2 S}{\partial \tsigma \partial f} &= \frac{3 \underline{s}}{2 (1-f)^2 \sigma_{vM} \sstar }  + \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar}} \frac{f D_R q_R}{3 (1-f)^2 \sstar} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \underline{1} \\
+\frac{\partial^2 S}{\partial \sstar \partial f} &= -\frac{\sigma_{vM}   }{(1-f)^2 \sstar^2 }  + \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar}} \frac{f D_R q_R \sigma_m}{ (1-f)^2 \sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}  \\
+\end{aligned}
+$$
+
+The first and second order derivatives of $\sstar$ are:
+
+$$\frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial \sstar} }^{-1} \frac{\partial S}{\partial {\tsigma}}$$
+
+$$\frac{\partial \sstar}{\partial f} = -\paren{\frac{\partial S}{\partial \sstar} }^{-1} \frac{\partial S}{\partial {f}}$$
+
+$$\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} \bigg) + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg)
+$$
+
+$$\frac{\partial^2 \sstar}{\partial \tsigma \partial \Delta f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \sstar \partial f} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg) $$
+
+
 
 - **UserDefinedGenericGrowth**
 
@@ -339,25 +379,21 @@ The first and second order derivatives of $\sstar$ are:
 
 $$ \sstar = A \sigma_I$$
 
-where $\sigma_I$ is the maximal principal stress. The parameter A
-is a user-defined function of the porosity.
+where $\sigma_I$ is the maximal principal stress. The parameter A is a material parameter that can be linked to the porosity through an auxiliary state variable.
 
-The parameters of the model are thus:
-
-$$\left\{A, \frac{\partial A}{\partial f}     \right\}$$
-
-The first and second order derivatives of $\sstar$ are:
+The first and second order derivatives of $\sstar$ are [@bertram2012]:
 
 $$
 \begin{aligned}
 \frac{\partial \sstar}{\partial \tsigma} &= A e_I \otimes e_I\\
-\frac{\partial \sstar}{\partial f} &= \frac{\partial A}{\partial f} \sigma_I\\
-\frac{\partial^2 \sstar}{\partial \tsigma^2} &= \\
-\frac{\partial^2 \sstar}{\partial \tsigma \partial f} &= \frac{\partial A}{\partial f}e_I \otimes e_I \\
+\frac{\partial \sstar}{\partial f} &= 0\\
+\frac{\partial^2 \sstar}{\partial \tsigma^2} &= A \paren{ \paren{ \sigma_{I} - \sigma_{II}}^{-1}  e_I \otimes e_{II} \otimes e_I \otimes e_{II} +  e_{II} \otimes e_{I} \otimes e_{II} \otimes e_{I}}  \\
+    &+ A \paren{ \paren{ \sigma_{I} - \sigma_{III}}^{-1}  e_I \otimes e_{III} \otimes e_I \otimes e_{III} +  e_{III} \otimes e_{I} \otimes e_{III} \otimes e_{I}}\\
+\frac{\partial^2 \sstar}{\partial \tsigma \partial f} &= \underline{0} \\
 \end{aligned}
 $$
 
-where $e_I$ is the eigenvector associated with $\sigma_I$.
+where $\{e_I, e_{II}, e_{III} \}$ is the eigenvectors associated with the eigenvalues of the stress tensor $\{ \sigma_I, \sigma_{II}, \sigma_{III}  \}$.
 
 ## Nucleation terms
 
@@ -365,56 +401,56 @@ Different nucleation terms are available and are described below. Multiple nucle
 
 - **Chu-Needleman strain based** [@chuneedleman1980]
 
-$$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\paren{-\frac{1}{2} \paren{\frac{p - \epsilon_N}{s_N} }^2  }     }$$
+$$A_n = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\paren{-\frac{1}{2} \paren{\frac{p - \epsilon_N}{s_N} }^2  }     }$$
 
 where $\{f_N,s_N,\epsilon_N\}$ are material parameters, and $p$ is thematrix  equivalent plastic strain.
 
 $$
 \begin{aligned}
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \tsigma} &= \underline{0} \\
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} &=  -\frac{f_N}{s_N^2 \sqrt{2\pi}} \paren{\frac{p - \epsilon_N}{s_N} } \exp{\paren{-\frac{1}{2} \paren{\frac{p - \epsilon_N}{s_N} }^2  }     }  \\
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} &= 0 \\
+\frac{\partial A_n}{\partial \tsigma} &= \underline{0} \\
+\frac{\partial A_n}{\partial p} &=  -\frac{f_N}{s_N^2 \sqrt{2\pi}} \paren{\frac{p - \epsilon_N}{s_N} } \exp{\paren{-\frac{1}{2} \paren{\frac{p - \epsilon_N}{s_N} }^2  }     }  \\
+\frac{\partial A_n}{\partial f} &= 0 \\
 \end{aligned}
 $$
 
 - **Chu-Needleman stress based** [@chuneedleman1980]
 
-$$\dot{f}_{\mathrm{nuc}} = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\paren{-\frac{1}{2} \paren{\frac{\sigma_I - \sigma_N}{s_N} }^2  }     }$$
+$$A_n = \frac{f_N}{s_N \sqrt{2\pi}} \exp{\paren{-\frac{1}{2} \paren{\frac{\sigma_I - \sigma_N}{s_N} }^2  }     }$$
 
 where $\{f_N,s_N,\sigma_N\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \tsigma} = -\frac{f_N}{s_N^2 \sqrt{2\pi}} \paren{\frac{\sigma_I - \sigma_N}{s_N} } \exp{\paren{-\frac{1}{2} \paren{\frac{\sigma_I - \sigma_N}{s_N} }^2  }     } e_I \otimes e_I $$
+$$\frac{\partial A_n}{\partial \tsigma} = -\frac{f_N}{s_N^2 \sqrt{2\pi}} \paren{\frac{\sigma_I - \sigma_N}{s_N} } \exp{\paren{-\frac{1}{2} \paren{\frac{\sigma_I - \sigma_N}{s_N} }^2  }     } e_I \otimes e_I $$
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} = 0  $$
+$$\frac{\partial A_n}{\partial p} = 0  $$
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} = 0 $$
+$$\frac{\partial A_n}{\partial f} = 0 $$
 
 
 - **Power-Law strain based**
 
-$$\dot{f}_{\mathrm{nuc}} = f_N \left<\frac{p}{\epsilon_N} - 1 \right>^m  \ \ \ \ \ \mathrm{if}\ \ p \leq p_{max} \ \ \mathrm{and}\ \ f_{\mathrm{nuc}} \leq f_{\mathrm{nuc}}^{max} $$
+$$A_n = f_N \left<\frac{p}{\epsilon_N} - 1 \right>^m  \ \ \ \ \ \mathrm{if}\ \ p \leq p_{max} \ \ \mathrm{and}\ \ \int A_n dp \leq f_{\mathrm{nuc}}^{max} $$
 
 where $\{f_N,m,\epsilon_N,p_{max},f_{\mathrm{nuc}}^{max} \}$ are material parameters, and $p$ is the matrix  equivalent plastic strain.
 
 $$
 \begin{aligned}
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \tsigma} &= \underline{0} \\
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} &= \frac{m f_N}{\epsilon_N} \left<\frac{p}{\epsilon_N} - 1 \right>^{m-1} \\
-\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} &= 0 \\
+\frac{\partial A_n}{\partial \tsigma} &= \underline{0} \\
+\frac{\partial A_n}{\partial p} &= \frac{m f_N}{\epsilon_N} \left<\frac{p}{\epsilon_N} - 1 \right>^{m-1} \\
+\frac{\partial A_n}{\partial f} &= 0 \\
 \end{aligned}
 $$
 
 - **Power-Law stress based**
 
-$$\dot{f}_{\mathrm{nuc}} = f_N \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^m   \ \ \ \ \ \mathrm{if}\ \ \sigma_I \leq \sigma_I^{max} \ \ \mathrm{and}\ \ f_{\mathrm{nuc}} \leq f_{\mathrm{nuc}}^{max} $$
+$$A_n = f_N \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^m   \ \ \ \ \ \mathrm{if}\ \ \sigma_I \leq \sigma_I^{max} \ \ \mathrm{and}\ \ \int A_n dp \leq f_{\mathrm{nuc}}^{max} $$
 
 where $\{f_N,m,\sigma_N,\sigma_I^{max},f_{\mathrm{nuc}}^{max}\}$ are material parameters, and $\sigma_I$ is the maximal positive principal stress.
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial \tsigma} = \frac{m f_N}{\sigma_N} \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^{m-1} e_I \otimes e_I $$
+$$\frac{\partial A_n}{\partial \tsigma} = \frac{m f_N}{\sigma_N} \left<\frac{\sigma_I}{\sigma_N} - 1 \right>^{m-1} e_I \otimes e_I $$
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial p} = 0 $$
+$$\frac{\partial A_n}{\partial p} = 0 $$
 
-$$\frac{\partial \dot{f}_{\mathrm{nuc}}}{\partial f} = 0 $$
+$$\frac{\partial A_n}{\partial f} = 0 $$
 
 
 \def\doubleunderline#1{\underline{\underline{#1}}}
