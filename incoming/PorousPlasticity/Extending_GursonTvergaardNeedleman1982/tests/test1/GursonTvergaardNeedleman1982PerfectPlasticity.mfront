@@ -1,0 +1,98 @@
+@DSL Implicit;
+@Behaviour GursonTvergaardNeedleman1982PerfectPlasticity;
+@Author Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
+@Date Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
+@Description {
+  Implementation of a perfect plastic behaviour
+  based on the GursonTvergaardNeedleman1982 criterion.
+}
+
+@Includes{
+#include "TFEL/Material/GursonTvergaardNeedleman1982StressCriterion.hxx"
+}
+
+@ModellingHypotheses {".+"};
+@Brick StandardElasticity;
+@Epsilon 1.e-14;
+@Theta 1;
+
+@ComputeStiffnessTensor<UnAltered>{200e9, 0.3};
+
+@Parameter stress R0 = 150e6;
+R0.setGlossaryName("YieldStress");
+
+@Parameter f_c = 0.04;
+f_c.setEntryName("CoalescencePorosity_fc");
+
+@Parameter f_r = 0.056;
+f_r.setEntryName("FailurePorosity_fr");
+
+@Parameter q_1 = 2.;
+q_1.setEntryName("GrowthParameter_q1");
+
+@Parameter q_2 = 1.;
+q_2.setEntryName("GrowthParameter_q2");
+
+@Parameter q_3 = 2.;
+q_3.setEntryName("GrowthParameter_q3");
+
+@StateVariable strain p;
+p.setGlossaryName("EquivalentPlasticStrain");
+
+@StateVariable real f;
+f.setGlossaryName("Porosity");
+
+//! \brief parameters of the yield criterion
+@LocalVariable GursonTvergaardNeedleman1982StressCriterionParameters<StressStensor> params;
+//! \brief flag stating that an elastic loading takes place
+@LocalVariable bool bp;
+
+@InitLocalVariables {
+  // initialize the parameters from the material properties
+  params.f_c = f_c;
+  params.f_r = f_r;
+  params.q_1 = q_1;
+  params.q_2 = q_2;
+  params.q_3 = q_3;
+  // elastic prediction
+  const auto seps = strain{1e-12} * young;
+  const auto se = this->computeElasticPrediction();
+  const auto seq_e = computeGursonTvergaardNeedleman1982Stress(se, this->f, params, seps);
+  bp = seq_e > R0;
+}
+
+@Integrator {
+  if (!bp) {
+    // elastic loading, nothing to be done
+    return true;
+  }
+  const auto seps = strain{1e-12} * young;
+  const auto f_ = min(max(f + theta * df, real(0)), real(1));
+#if __cplusplus >= 201703L
+  const auto[seq, n, dseq_df, dn_ds, dn_df] =
+      computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
+#else
+  auto seq = stress{};
+  auto n = GursonTvergaardNeedleman1982StressNormalType<StressStensor>{};
+  auto dseq_df = stress{};
+  auto dn_ds = GursonTvergaardNeedleman1982StressSecondDerivativeType<StressStensor>{};
+  auto dn_df = GursonTvergaardNeedleman1982StressNormalType<StressStensor>{};
+  std::tie(seq, n, dseq_df, dn_ds, dn_df) =
+      computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
+#endif
+  // plasticity
+  fp = (seq - R0) / young;
+  dfp_ddp = (seq < seps) ? 1 : 0;
+  dfp_ddeel = theta * (n | D) / young;
+  dfp_ddf = theta * dseq_df;
+  // equation associated with the split of the strain
+  feel += (1 - f_) * dp * n;
+  dfeel_ddeel += theta * (1 - f_) * dp * dn_ds * D;
+  dfeel_ddp = (1 - f_) * n;
+  dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
+  // equation associated with the porosity evolution
+  ff -= (1 - f_) * dp * trace(n);
+  dff_ddf -= -theta * dp * trace(n) + (1 - f_) * dp * trace(dn_df);
+  dff_ddp = -(1 - f_) * dp * trace(n);
+  dff_ddeel -= theta * (1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+}

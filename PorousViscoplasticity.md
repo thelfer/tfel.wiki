@@ -1,7 +1,7 @@
 # Extension of the StandardElastoViscoPlasticity brick to account for porous materials
 
 <!--
-pandoc -f markdown+tex_math_single_backslash --filter=pandoc-crossref -M "crossrefYaml=pandoc-crossref.yaml" --filter=pandoc-citeproc --bibliography=bibliography.bib --number-sections PorousViscoplasticity.md -o PorousViscoplasticity.pdf
+pandoc -f markdown+tex_math_single_backslash --filter=pandoc-crossref -M "crossrefYaml=pandoc-crossref.yaml" --filter=pandoc-citeproc --bibliography=bibliography.bib --highlight-style=tango --number-sections PorousViscoplasticity.md -o PorousViscoplasticity.pdf
 -->
 
 \newcommand{\tsigma}{\underline{\sigma}}
@@ -116,6 +116,8 @@ $$\dot{f} = (1 - f)\trace{\tdepsilonp} + \sum_i A_n^i \dot{p}$$
 The first term describes the incompressibility of the matrix under the
 assumption that the change of volume associated with the elastic part of
 the strain is negligible.
+
+# Implicit system discrétisation
 
 Assuming a single porous stress criterion, the constitutive equations
 lead to the following system to be solved for an elastoplastic
