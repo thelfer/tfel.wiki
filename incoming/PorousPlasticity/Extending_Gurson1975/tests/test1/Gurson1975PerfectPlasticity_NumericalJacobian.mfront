@@ -7,11 +7,11 @@
       criterion.
 }
 
-@Includes {
+@Includes{
 #include "TFEL/Material/Gurson1975StressCriterion.hxx"
 }
 
-@ModellingHypotheses{".+"};
+@ModellingHypotheses {".+"};
 @Brick StandardElasticity;
 @StrainMeasure Hencky;
 
@@ -69,5 +69,5 @@ f.setGlossaryName("Porosity");
   // equation associated with the split of the strain
   feel += (1 - f_) * dp * n;
   // equation associated with the porosity evolution
-  ff -= (1 - f_) * dp * trace(n);
+  ff -= power<2>(1 - f_) * dp * trace(n);
 }

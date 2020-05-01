@@ -21,7 +21,7 @@
 @ImposedDeformationGradient 'FYZ' 0;
 @ImposedDeformationGradient 'FZY' 0;
 
-@Times{0,1 in 1000};
+@Times{0,1 in 100};
 
 //@ImposedStrain 'EXX' {0 : 0, 1.e-2 : 1.e-4, 1 : 1.e-2};
 //@Times{0, 1e-2, 1. in 100};

@@ -53,7 +53,8 @@ f.setGlossaryName("Porosity");
   const auto seps = strain{1e-12} * young;
   const auto f_ = min(max(f + theta * df, real(0)), real(1));
 #if __cplusplus >= 201703L
-  const auto[seq, n, dseq_df] = computeGurson1975StressStressNormal(sig, f_, params, seps);
+  const auto[seq, n, dseq_df] =
+      computeGurson1975StressStressNormal(sig, f_, params, seps);
 #else
   auto seq = stress{};
   auto n = Gurson1975StressNormalType<StressStensor>{};
@@ -68,5 +69,5 @@ f.setGlossaryName("Porosity");
   // equation associated with the split of the strain
   feel += (1 - f_) * dp * n;
   // equation associated with the porosity evolution
-  ff -= (1 - f_) * (1 - f) * dp * trace(n);
+  ff -= power<2>(1 - f_) * dp * trace(n);
 }

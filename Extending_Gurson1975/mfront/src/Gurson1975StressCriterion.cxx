@@ -27,25 +27,26 @@ namespace mfront {
 namespace bbrick {
 
 Gurson1975StressCriterion::Gurson1975StressCriterion()
-    : StandardPorousStressCriterionBase("Gurson1975") {
-} // end of
-  // Gurson1975StressCriterion::Gurson1975StressCriterion
+    : StandardPorousStressCriterionBase("Gurson1975") {} // end of
+// Gurson1975StressCriterion::Gurson1975StressCriterion
 
 std::vector<mfront::BehaviourSymmetryType>
-Gurson1975StressCriterion::getSupportedBehaviourSymmetries()
-    const {
+Gurson1975StressCriterion::getSupportedBehaviourSymmetries() const {
   return {mfront::ISOTROPIC, mfront::ORTHOTROPIC};
 } // end of
-  // Gurson1975StressCriterion::getSupportedBehaviourSymmetries()
+// Gurson1975StressCriterion::getSupportedBehaviourSymmetries()
 
-std::vector<OptionDescription>
-Gurson1975StressCriterion::getOptions() const {
+std::vector<OptionDescription> Gurson1975StressCriterion::getOptions() const {
   auto opts = StressCriterionBase::getOptions();
   return opts;
 } // end of Gurson1975StressCriterion::getOptions()
 
-Gurson1975StressCriterion::
-    ~Gurson1975StressCriterion() = default;
+StressCriterion::PorosityEffectOnFlowRule
+Gurson1975StressCriterion::getPorosityEffectOnFlowRule() const {
+  return STANDARD_POROSITY_CORRECTION_ON_FLOW_RULE;
+}
+
+Gurson1975StressCriterion::~Gurson1975StressCriterion() = default;
 
 #ifdef MFRONT_ADITIONNAL_LIBRARY
 

@@ -35,6 +35,7 @@ struct Gurson1975StressCriterion : StandardPorousStressCriterionBase {
 
   std::vector<OptionDescription> getOptions() const override;
 
+  PorosityEffectOnFlowRule getPorosityEffectOnFlowRule() const override;
   //! \brief destructor
   ~Gurson1975StressCriterion() override;
 }; // end of struct Gurson1975StressCriterion
