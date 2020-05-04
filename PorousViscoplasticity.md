@@ -20,6 +20,10 @@ pandoc -f markdown+tex_math_single_backslash --filter=pandoc-crossref -M "crossr
 \newcommand{\sstar}{\sigma_{\star}}
 \newcommand{\pr}{\mathrm{\sigma_{m}}}
 \newcommand{\sigmaeq}{\sigma_{\mathrm{eq}}}
+\newcommand{\bts}[1]{{\left.#1\right|_{t}}}
+\newcommand{\mts}[1]{{\left.#1\right|_{t+\theta\,\Delta\,t}}}
+\newcommand{\ets}[1]{{\left.#1\right|_{t+\Delta\,t}}}
+\newcommand{\Frac}[2]{{{\displaystyle \frac{\displaystyle #1}{\displaystyle #2}}}}
 
 
 ## General framework
@@ -669,9 +673,74 @@ For example, one may use the following declaration:
 > associated with the porosity growth.
 
 
+## Appendix
+
+### Explicit treatment of the porosity evolution
+
+#### First case
+
+\[
+\Delta\,f = \paren{1-\bts{f}-\theta_{f}\,\Delta\,f}\,\Delta\,p\,\trace{n}
+\]
+
+\[
+\Delta\,f=\Frac{\paren{1-\bts{f}}\,\Delta\,p\,\trace{n}}{1+\theta_{f}\Delta\,p\trace{n}}
+\]
+
+#### Second case
+
+The porosity increment \(\Delta\,f\) satisfies the following second
+order equation:
+
+\[
+\begin{aligned}
+\Delta f &= \paren{1-\bts{f}-\theta_{f}\,\Delta f}^{2}\,\Delta p\,\trace{n}\\
+&=  \paren{1-\bts{f}}^{2}\,\Delta p\,\trace{n}-2\,\theta_{f}\,\Delta f\,\paren{1-\bts{f}}\,\Delta p\,\trace{n}+\theta_{f}^{2}\,\Delta f^{2}\,\Delta p\,\trace{n}
+\end{aligned}
+\]
+
+<!--
+\[
+-\theta_{f}^{2}\,\Delta f^{2}\,\Delta p\,\trace{n}+\paren{1+2\,\theta_{f}\,\,\paren{1-\bts{f}}\,\Delta p\,\trace{n}}\,\Delta f-\paren{1-\bts{f}}^{2}\,\Delta p\,\trace{n}=0
+\]
+-->
+
+Equivalently,
+
+\[
+A_{f}\,\Delta f^{2}+B_{f}\,\Delta f+C_{f}=0
+\]
+
+with:
+
+- \(A_{f}=-\theta_{f}^{2}\,\Delta p\,\trace{n}\)
+- \(B_{f}=\paren{1+2\,\theta_{f}\,\,\paren{1-\bts{f}}\,\Delta p\,\trace{n}}\,\)
+- \(C_{f}=-\paren{1-\bts{f}}^{2}\,\Delta p\,\trace{n}\)
 
 
+~~~~{.cxx}
+@UpdateAuxiliaryStateVariables {
+  // equation associated with the porosity evolution
+  if (dp * trace(n) > 1.e-12) {
+    const auto theta_f = 1;
+    const auto A = -power<2>(theta_f) * dp * trace(n);
+    const auto B = (1+ 2 * theta_f * (1 - f) * dp * trace(n));
+    const auto C = -power<2>(1 - f) * dp * trace(n);
+    const auto Delta = B * B - 4 * A * C;
+    if ((Delta < 0) || (A == 0)) {
+      // neglecting second order terms
+      const auto df = -C / B;
+      f += df;
+     } else {
+       const auto df = (-B + sqrt(Delta)) / (2 * A);
+       f += df;
+     }
+     f = min(max(f, real(0)), real(1));
+  }
+}
+~~~~
 
+![](img/ThetaEffect.png)
 
 ## References
 

@@ -152,9 +152,7 @@ computeGurson1975StressSecondDerivative(
     const Gurson1975StressType<StressStensor> seps) {
   constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
   constexpr const auto M = tfel::math::st2tost2<N,double>::M();
-  using stress = Gurson1975StressType<StressStensor>;
   using normal = Gurson1975StressNormalType<StressStensor>;
-  using normal_derivative = Gurson1975StressSecondDerivativeType<StressStensor>;
   using namespace tfel::math;
   
   constexpr const auto id = normal::Id();
@@ -176,19 +174,22 @@ computeGurson1975StressSecondDerivative(
                  : 1 / std::abs(dS_dss));
   const auto dS_dsig = 3 * power<2>(iss) * s + //
                        f * iss * sh * id;
-  const auto n = eval(-dS_dsig * idS_dss);
+  const auto n = eval(-idS_dss * dS_dsig);
   // second derivative of the normal
-  const auto d2S_dsig2    = (2. * M + (0.5 * f * ch * (id ^ id)))  * power<2>(iss)  ;
-  const auto d2S_dsigdss  = (-6. * s * iss - f * sh * id - 1.5 * f * pr * iss * ch * id) * power<2>(iss) ;
-  const auto dn_ds        = (-d2S_dsig2 * idS_dss) + ((dS_dsig ^ d2S_dsigdss) * power<2>(idS_dss));
+  const auto d2S_dsig2 = (2 * M + ((f / 2) * ch * (id ^ id))) * power<2>(iss);
+  const auto d2S_dsigdss =
+      (-6 * iss * s - f * sh * id - 3 * (f / 2) * pr * iss * ch * id) *
+      power<2>(iss);
+  const auto dn_dsig = -idS_dss * (d2S_dsig2 + (n ^ d2S_dsigdss));
   // derivatives with respect to \(f\)
-  const auto dS_df      = 2 * ch - 2 * f;
+  const auto dS_df = 2 * (ch - f);
   const auto dss_df     = -dS_df * idS_dss;
-  const auto d2S_dssdf  =  -3. * pr * power<2>(iss) * sh;  
+  const auto d2S_dssdf  =  -3 * pr * power<2>(iss) * sh;  
   const auto d2S_dsigdf =  iss * sh * id;
-  const auto dn_df      = (-d2S_dsigdf * idS_dss) + (dS_dsig * d2S_dssdf * power<2>(idS_dss));  
+  const auto dn_df =
+      (-d2S_dsigdf * idS_dss) + (dS_dsig * d2S_dssdf * power<2>(idS_dss));
 
-  return {ss, n, dss_df, dn_ds, dn_df};
+  return {ss, n, dss_df, dn_dsig, dn_df};
 } // end of computeGurson1975SecondDerivative
 
 } // end of namespace material
