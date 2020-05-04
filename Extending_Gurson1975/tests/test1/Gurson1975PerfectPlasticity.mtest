@@ -10,8 +10,12 @@
 @InternalStateVariable 'Porosity' 1.e-1;
 @ExternalStateVariable 'Temperature' 293.15 ;
 
-@NonLinearConstraint<Stress> 'SYY - 0.7*SXX';
-@NonLinearConstraint<Stress> 'SZZ - 0.7*SXX';
+@DeformationGradientEpsilon 1.e-12;
+@StressEpsilon 1;
+
+@Real 'α' '0.7';
+@NonLinearConstraint<Stress> 'SYY - α*SXX';
+@NonLinearConstraint<Stress> 'SZZ - α*SXX';
 
 @ImposedDeformationGradient 'FXX' {0:1,1:1.5};
 @ImposedDeformationGradient 'FXY' 0;
