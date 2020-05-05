@@ -244,6 +244,7 @@ $$
 \frac{\partial^2 S}{\partial \tsigma \partial \sstar} &= - \frac{6 \underline{s}}{\sstar^3} - \frac{ q_1 \: q_2 \: f_{\star}}{\sstar^2} \sinh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}} \underline{1}   -  \frac{3 \: q_1 \: q_2^2 \: f_{\star} \: \sigma_m}{2 \: \sstar^3} \cosh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}} \underline{1}\\
 \frac{\partial^2 S}{\partial \tsigma \partial f} &= \frac{q_1 \: q_2 \: \delta}{\sstar} \sinh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}}  \underline{1} \\
 \frac{\partial^2 S}{\partial \sstar \partial f} &= - \frac{3 \: q_1 \: q_2 \: \delta \: \sigma_m}{\sstar^2} \sinh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}} \\
+\frac{\partial^2 S}{\partial \sstar^2} &= 6 \frac{\sigma_{vM}^2}{\sstar^4} + \frac{6 q_1 q_2 f_{\star} \sigma_m}{\sstar^3}\sinh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}} + \frac{9 q_1 q_2^2 f_{\star} \sigma_m^2}{2\sstar^4}\cosh{\paren{\frac{3}{2} q_2 \frac{\sigma_m}{\sstar}}}
 \end{aligned}
 $$
 
@@ -253,10 +254,12 @@ $$\frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial 
 
 $$\frac{\partial \sstar}{\partial f} = -\paren{\frac{\partial S}{\partial \sstar} }^{-1} \frac{\partial S}{\partial {f}}$$
 
-$$\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} \bigg) + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg)
+$$
+\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} + \frac{\partial^2 S}{\partial \tsigma \partial \sstar}  \frac{\partial \sstar}{\partial \tsigma} \bigg) 
+ + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} + \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma}  \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg)
 $$
 
-$$\frac{\partial^2 \sstar}{\partial \tsigma \partial \Delta f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \sstar \partial f} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg) $$
+$$\frac{\partial^2 \sstar}{\partial \tsigma \partial f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} + \frac{\partial^2 S}{\partial f \partial \sstar}  \frac{\partial \sstar}{\partial \tsigma} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} +  \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma} \bigg) \bigg(\frac{\partial S}{\partial f} \bigg) $$
 
 
 - **RousselierTanguyBesson** [@tanguybesson2002]

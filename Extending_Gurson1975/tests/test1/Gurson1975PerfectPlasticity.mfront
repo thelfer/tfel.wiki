@@ -11,6 +11,8 @@
 #include "TFEL/Material/Gurson1975StressCriterion.hxx"
 }
 
+@CompareToNumericalJacobian true;
+
 @ModellingHypotheses {".+"};
 @Brick StandardElasticity;
 @StrainMeasure Hencky;

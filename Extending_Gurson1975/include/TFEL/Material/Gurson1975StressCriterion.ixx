@@ -180,14 +180,21 @@ computeGurson1975StressSecondDerivative(
   const auto d2S_dsigdss =
       (-6 * iss * s - f * sh * id - 3 * (f / 2) * pr * iss * ch * id) *
       power<2>(iss);
-  const auto dn_dsig = -idS_dss * (d2S_dsig2 + (n ^ d2S_dsigdss));
-  // derivatives with respect to \(f\)
+  const auto d2S_dss2 = 6 * power<2>(seq) * power<4>(iss) + //
+    6 * f * pr * power<3>(iss) * sh + //
+    4.5 * f * power<2>(pr) * power<4>(iss) * ch;
+
+  const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
+    power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
+
+    // derivatives with respect to \(f\)
   const auto dS_df = 2 * (ch - f);
   const auto dss_df     = -dS_df * idS_dss;
   const auto d2S_dssdf  =  -3 * pr * power<2>(iss) * sh;  
   const auto d2S_dsigdf =  iss * sh * id;
-  const auto dn_df =
-      (-d2S_dsigdf * idS_dss) + (dS_dsig * d2S_dssdf * power<2>(idS_dss));
+
+  const auto dn_df = - idS_dss * (d2S_dsigdf + (d2S_dssdf * n)) + //
+    power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) * dS_df);
 
   return {ss, n, dss_df, dn_dsig, dn_df};
 } // end of computeGurson1975SecondDerivative

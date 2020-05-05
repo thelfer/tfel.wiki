@@ -13,9 +13,9 @@
 @DeformationGradientEpsilon 1.e-12;
 @StressEpsilon 1;
 
-@Real 'α' '0.7';
-@NonLinearConstraint<Stress> 'SYY - α*SXX';
-@NonLinearConstraint<Stress> 'SZZ - α*SXX';
+@Real 'A' '0';
+@NonLinearConstraint<Stress> 'SYY - A*SXX';
+@NonLinearConstraint<Stress> 'SZZ - A*SXX';
 
 @ImposedDeformationGradient 'FXX' {0:1,1:1.5};
 @ImposedDeformationGradient 'FXY' 0;
