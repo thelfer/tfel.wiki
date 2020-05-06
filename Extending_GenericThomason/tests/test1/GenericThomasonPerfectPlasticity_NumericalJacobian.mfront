@@ -1,0 +1,72 @@
+@DSL Implicit;
+@Behaviour GenericThomasonPerfectPlasticity_NumericalJacobian;
+@Author Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
+@Date Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
+@Description {
+  Implementation of a perfect plastic behaviour
+  based on the GenericThomason criterion.
+}
+
+@Includes{
+#include "TFEL/Material/GenericThomasonStressCriterion.hxx"
+}
+
+@ModellingHypotheses {".+"};
+@Brick StandardElasticity;
+
+@Algorithm NewtonRaphson_NumericalJacobian;
+@PerturbationValueForNumericalJacobianComputation 1.e-8;
+@Epsilon 1.e-14;
+@Theta 1;
+
+@ComputeStiffnessTensor<UnAltered>{200e9, 0.3};
+
+@Parameter stress R0 = 150e6;
+R0.setGlossaryName("YieldStress");
+@Parameter A = 1.5;
+A.setEntryName("GenericThomasonYieldCriterion_A");
+
+
+@StateVariable strain p;
+p.setGlossaryName("EquivalentPlasticStrain");
+
+@StateVariable real f;
+f.setGlossaryName("Porosity");
+
+//! \brief parameters of the yield criterion
+@LocalVariable GenericThomasonStressCriterionParameters<StressStensor> params;
+//! \brief flag stating that an elastic loading takes place
+@LocalVariable bool bp;
+
+@InitLocalVariables {
+  // initialize the parameters from the material properties
+  // elastic prediction
+  params.A = A;
+  const auto seps = strain{1e-12} * young;
+  const auto se = this->computeElasticPrediction();
+  const auto seq_e = computeGenericThomasonStress(se, this->f, params, seps);
+  bp = seq_e > R0;
+}
+
+@Integrator {
+  if (!bp) {
+    // elastic loading, nothing to be done
+    return true;
+  }
+  const auto seps = strain{1e-12} * young;
+  const auto f_ = min(max(f + theta * df, real(0)), real(1));
+#if __cplusplus >= 201703L
+  const auto[seq, n, dseq_df] = computeGenericThomasonStressStressNormal(sig, f_, params, seps);
+#else
+  auto seq = stress{};
+  auto n = GenericThomasonStressNormalType<StressStensor>{};
+  auto dseq_df = stress{};
+  std::tie(seq, n, dseq_df) = computeGenericThomasonStressNormal(sig, f_, params, seps);
+#endif
+  // plasticity
+  fp = (seq - R0) / young;
+  // equation associated with the split of the strain
+  feel += (1 - f_) * dp * n;
+  // equation associated with the porosity evolution
+  ff -= power<2>(1 - f_) * dp * trace(n);
+}

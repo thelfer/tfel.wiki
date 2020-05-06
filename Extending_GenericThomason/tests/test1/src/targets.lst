@@ -1,0 +1,53 @@
+{
+library : {
+name   : "Behaviour";
+type   : SHARED_LIBRARY;
+prefix : "lib";
+suffix : "so";
+install_path : "";
+sources : {
+"GenericThomasonPerfectPlasticity-generic.cxx",
+"GenericThomasonPerfectPlasticity.cxx",
+"GenericThomasonPerfectPlasticity_NumericalJacobian-generic.cxx",
+"GenericThomasonPerfectPlasticity_NumericalJacobian.cxx"
+};
+cppflags : {
+"$(shell tfel-config --cppflags --compiler-flags)"
+};
+include_directories : {
+"$(shell tfel-config --include-path)"
+};
+link_directories : {
+"$(shell tfel-config --library-path)"
+};
+link_libraries : {
+"$(shell tfel-config --library-dependency --material --mfront-profiling --physical-constants)"
+};
+epts : {
+"GenericThomasonPerfectPlasticity_AxisymmetricalGeneralisedPlaneStrain",
+"GenericThomasonPerfectPlasticity_AxisymmetricalGeneralisedPlaneStress",
+"GenericThomasonPerfectPlasticity_Axisymmetrical",
+"GenericThomasonPerfectPlasticity_PlaneStress",
+"GenericThomasonPerfectPlasticity_PlaneStrain",
+"GenericThomasonPerfectPlasticity_GeneralisedPlaneStrain",
+"GenericThomasonPerfectPlasticity_Tridimensional",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStrain",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStress",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_Axisymmetrical",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_PlaneStress",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_PlaneStrain",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_GeneralisedPlaneStrain",
+"GenericThomasonPerfectPlasticity_NumericalJacobian_Tridimensional"
+};
+};
+headers : {
+"MFront/GenericBehaviour/GenericThomasonPerfectPlasticity-generic.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticity.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticityBehaviourData.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticityIntegrationData.hxx",
+"MFront/GenericBehaviour/GenericThomasonPerfectPlasticity_NumericalJacobian-generic.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticity_NumericalJacobian.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticity_NumericalJacobianBehaviourData.hxx",
+"TFEL/Material/GenericThomasonPerfectPlasticity_NumericalJacobianIntegrationData.hxx"
+};
+};

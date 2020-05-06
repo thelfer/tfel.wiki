@@ -1,0 +1,12 @@
+//@MaximumNumberOfSubSteps 1;
+@Behaviour<generic> 'src/libBehaviour.so' 'GenericThomasonPerfectPlasticity';
+
+// external state variables
+@ExternalStateVariable 'Temperature' 293.15;
+@InternalStateVariable 'Porosity' 0.001;
+
+@ImposedStrain 'EXX' {0:0, 1:0.5};
+@NonLinearConstraint<Stress> 'SYY - 0.7*SXX';
+@NonLinearConstraint<Stress> 'SZZ - 0.7*SXX';
+
+@Times{0, 1 in 10};
