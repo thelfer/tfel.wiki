@@ -11,9 +11,6 @@
 #include "TFEL/Material/GursonTvergaardNeedleman1982StressCriterion.hxx"
 }
 
-@CompareToNumericalJacobian true;
-@JacobianComparisonCriterion 1.e-1;
-
 @ModellingHypotheses {".+"};
 @Brick StandardElasticity;
 @StrainMeasure Hencky;
@@ -21,7 +18,7 @@
 @Epsilon 1.e-14;
 @Theta 1;
 
-@ComputeStiffnessTensor<UnAltered>{70e3, 0.3};
+@ComputeStiffnessTensor<UnAltered>{70.e3, 0.3};
 
 @Parameter stress R0 = 274.;
 R0.setGlossaryName("YieldStress");
@@ -38,7 +35,7 @@ q_1.setEntryName("GrowthParameter_q1");
 @Parameter q_2 = 1.;
 q_2.setEntryName("GrowthParameter_q2");
 
-@Parameter q_3 = 2.;
+@Parameter q_3 = 4.;
 q_3.setEntryName("GrowthParameter_q3");
 
 @StateVariable strain p;
@@ -96,8 +93,9 @@ f.setGlossaryName("Porosity");
   dfeel_ddp = (1 - f_) * n;
   dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
   // equation associated with the porosity evolution
-  ff -= (1 - f_) * (1 - f_) * dp * trace(n);
-  dff_ddf += -theta * dp * (1 - f_) * (-2. * trace(n) + (1 - f_) * trace(dn_df));    
-  dff_ddp = -(1 - f_) * (1 - f_) * dp * trace(n);
-  dff_ddeel -= theta * (1 - f_) * (1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+  ff -= power<2>(1 - f_) * dp * trace(n);
+  dff_ddf += 2 * theta * (1 - f_) * dp * trace(n) -
+             power<2>(1 - f_) * dp * trace(dn_df);
+  dff_ddp = -power<2>(1 - f_) * trace(n);
+  dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
 }

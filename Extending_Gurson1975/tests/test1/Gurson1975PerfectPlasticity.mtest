@@ -13,7 +13,7 @@
 @DeformationGradientEpsilon 1.e-12;
 @StressEpsilon 1;
 
-@Real 'A' '0';
+@Real 'A' '0.78';
 @NonLinearConstraint<Stress> 'SYY - A*SXX';
 @NonLinearConstraint<Stress> 'SZZ - A*SXX';
 

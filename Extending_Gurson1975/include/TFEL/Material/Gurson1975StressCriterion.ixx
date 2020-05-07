@@ -78,8 +78,7 @@ Gurson1975StressType<StressStensor> computeGurson1975Stress(
   }
   // Second order approximation (development of the hyperbolic cosine to the
   // second order)
-  const auto x0 = std::sqrt((1 + (f * f)) / (seq2 + 3. / 2. * f * pr2));
-  //const auto x0 = std::sqrt(4 * (1 - f) * (1 - f) / (4 * seq2 + 9 * f * pr2));
+  const auto x0 = std::sqrt(4 * (1 - f) * (1 - f) / (4 * seq2 + 9 * f * pr2));
   //
   const auto SdS = [seq2, pr, f, f2](const istress x) {
     const auto e = std::exp(3 * pr * x / 2);
@@ -184,17 +183,21 @@ computeGurson1975StressSecondDerivative(
     6 * f * pr * power<3>(iss) * sh + //
     4.5 * f * power<2>(pr) * power<4>(iss) * ch;
 
-  const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
-    power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
+  //const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
+  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
+  const auto dn_dsig = (- idS_dss * d2S_dsig2) + (idS_dss * ((-n ^ d2S_dsigdss) + (d2S_dsigdss ^ -n))) - ((idS_dss * d2S_dss2) * (-n ^ -n));
+  //const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
+  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
 
     // derivatives with respect to \(f\)
   const auto dS_df = 2 * (ch - f);
   const auto dss_df     = -dS_df * idS_dss;
   const auto d2S_dssdf  =  -3 * pr * power<2>(iss) * sh;  
   const auto d2S_dsigdf =  iss * sh * id;
-
-  const auto dn_df = - idS_dss * (d2S_dsigdf + (d2S_dssdf * n)) + //
-    power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) * dS_df);
+  const auto dn_df      = -idS_dss * (d2S_dsigdf + (d2S_dsigdss * dss_df)) + //
+                          power<2>(idS_dss) * ((d2S_dssdf + (d2S_dss2 * dss_df)) * dS_dsig);
+  //const auto dn_df = - idS_dss * (d2S_dsigdf + (d2S_dssdf * n)) + //
+  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) * dS_df);
 
   return {ss, n, dss_df, dn_dsig, dn_df};
 } // end of computeGurson1975SecondDerivative
