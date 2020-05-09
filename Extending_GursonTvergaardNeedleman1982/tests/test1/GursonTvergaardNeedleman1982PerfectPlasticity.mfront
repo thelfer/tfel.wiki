@@ -26,7 +26,7 @@ R0.setGlossaryName("YieldStress");
 @Parameter f_c = 0.04;
 f_c.setEntryName("CoalescencePorosity_fc");
 
-@Parameter f_r = 0.056;
+@Parameter f_r = 0.20;
 f_r.setEntryName("FailurePorosity_fr");
 
 @Parameter q_1 = 2.;

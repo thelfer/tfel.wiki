@@ -1,0 +1,53 @@
+{
+library : {
+name   : "Behaviour";
+type   : SHARED_LIBRARY;
+prefix : "lib";
+suffix : "so";
+install_path : "";
+sources : {
+"Gurson1975PerfectPlasticity-generic.cxx",
+"Gurson1975PerfectPlasticity.cxx",
+"Gurson1975PerfectPlasticity_NumericalJacobian-generic.cxx",
+"Gurson1975PerfectPlasticity_NumericalJacobian.cxx"
+};
+cppflags : {
+"$(shell tfel-config --cppflags --compiler-flags)"
+};
+include_directories : {
+"$(shell tfel-config --include-path)"
+};
+link_directories : {
+"$(shell tfel-config --library-path)"
+};
+link_libraries : {
+"$(shell tfel-config --library-dependency --material --mfront-profiling --physical-constants)"
+};
+epts : {
+"Gurson1975PerfectPlasticity_AxisymmetricalGeneralisedPlaneStrain",
+"Gurson1975PerfectPlasticity_AxisymmetricalGeneralisedPlaneStress",
+"Gurson1975PerfectPlasticity_Axisymmetrical",
+"Gurson1975PerfectPlasticity_PlaneStress",
+"Gurson1975PerfectPlasticity_PlaneStrain",
+"Gurson1975PerfectPlasticity_GeneralisedPlaneStrain",
+"Gurson1975PerfectPlasticity_Tridimensional",
+"Gurson1975PerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStrain",
+"Gurson1975PerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStress",
+"Gurson1975PerfectPlasticity_NumericalJacobian_Axisymmetrical",
+"Gurson1975PerfectPlasticity_NumericalJacobian_PlaneStress",
+"Gurson1975PerfectPlasticity_NumericalJacobian_PlaneStrain",
+"Gurson1975PerfectPlasticity_NumericalJacobian_GeneralisedPlaneStrain",
+"Gurson1975PerfectPlasticity_NumericalJacobian_Tridimensional"
+};
+};
+headers : {
+"MFront/GenericBehaviour/Gurson1975PerfectPlasticity-generic.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticity.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticityBehaviourData.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticityIntegrationData.hxx",
+"MFront/GenericBehaviour/Gurson1975PerfectPlasticity_NumericalJacobian-generic.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticity_NumericalJacobian.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticity_NumericalJacobianBehaviourData.hxx",
+"TFEL/Material/Gurson1975PerfectPlasticity_NumericalJacobianIntegrationData.hxx"
+};
+};

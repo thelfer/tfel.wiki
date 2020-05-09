@@ -101,103 +101,98 @@ Gurson1975StressType<StressStensor> computeGurson1975Stress(
   }
   return 1 / std::get<1>(r);
 } // end of computeGurson1975Stress
-
-template <typename StressStensor>
-std::tuple<Gurson1975StressType<StressStensor>,
-           Gurson1975StressNormalType<StressStensor>,
-           Gurson1975StressDerivativeWithRespectToPorosityType<StressStensor>>
-computeGurson1975StressNormal(
-    const StressStensor &sig, const Gurson1975PorosityType<StressStensor> f,
-    const Gurson1975StressCriterionParameters<StressStensor> &p,
-    const Gurson1975StressType<StressStensor> seps) {
-  using normal = Gurson1975StressNormalType<StressStensor>;
-  using namespace tfel::math;
-  constexpr const auto id = normal::Id();
-  const auto ss = computeGurson1975Stress(sig, f, p, seps);
-  const auto iss = 1 / std::max(ss, seps);
-  const auto seq = sigmaeq(sig);
-  const auto pr = trace(sig) / 3;
-  const auto e = exp(3 * pr * (iss / 2));
-  const auto ch = (e + 1 / e) / 2;
-  const auto sh = (e - 1 / e) / 2;
-  // normal
-  const auto dS_dss =
-      (-2 * power<2>(seq) * iss - 3 * f * pr * sh) * power<2>(iss);
-  const auto sgn = (dS_dss < 0) ? -1 : 1;
-  const auto idS_dss =
-      sgn * ((tfel::math::ieee754::fpclassify(dS_dss) == FP_ZERO)
-                 ? 1 / seps
-                 : 1 / std::abs(dS_dss));
-  const auto dS_dsig = 3 * power<2>(iss) * deviator(sig) + //
-                       f * iss * sh * id;
-  const auto n = eval(-dS_dsig * idS_dss);
-
-  // derivative of \(\sigma^{\star}\) with respect to \(f\)
-  const auto dS_df = 2 * ch - 2 * f;
-  const auto dss_df = -dS_df * idS_dss;
-  // result
-  return {ss, n, dss_df};
-} // end of computeGurson1975StressNormal
-
-template <typename StressStensor>
-std::tuple<Gurson1975StressType<StressStensor>,
-           Gurson1975StressNormalType<StressStensor>,
-           Gurson1975StressDerivativeWithRespectToPorosityType<StressStensor>,
-           Gurson1975StressSecondDerivativeType<StressStensor>,
-           Gurson1975NormalDerivativeWithRespectToPorosityType<StressStensor>>
-computeGurson1975StressSecondDerivative(
-    const StressStensor &sig, const Gurson1975PorosityType<StressStensor> f,
-    const Gurson1975StressCriterionParameters<StressStensor> &p,
-    const Gurson1975StressType<StressStensor> seps) {
-  constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
-  constexpr const auto M = tfel::math::st2tost2<N,double>::M();
-  using normal = Gurson1975StressNormalType<StressStensor>;
-  using namespace tfel::math;
   
-  constexpr const auto id = normal::Id();
-  const auto s  = deviator(sig);
-  const auto ss = computeGurson1975Stress(sig,f,p,seps);
-  const auto iss = 1 / std::max(ss, seps);
-  const auto seq = sigmaeq(sig);
-  const auto pr = trace(sig) / 3;
-  const auto e = exp(3 * pr * (iss / 2));
-  const auto ch = (e + 1 / e) / 2;
-  const auto sh = (e - 1 / e) / 2;
-  // normal
-  const auto dS_dss =
+  template <typename StressStensor>
+  std::tuple<Gurson1975StressType<StressStensor>,
+	     Gurson1975StressNormalType<StressStensor>,
+	     Gurson1975StressDerivativeWithRespectToPorosityType<StressStensor>>
+  computeGurson1975StressNormal(
+				const StressStensor &sig, const Gurson1975PorosityType<StressStensor> f,
+				const Gurson1975StressCriterionParameters<StressStensor> &p,
+				const Gurson1975StressType<StressStensor> seps) {
+    using normal = Gurson1975StressNormalType<StressStensor>;
+    using namespace tfel::math;
+    constexpr const auto id = normal::Id();
+    const auto ss = computeGurson1975Stress(sig, f, p, seps);
+    const auto iss = 1 / std::max(ss, seps);
+    const auto seq = sigmaeq(sig);
+    const auto pr = trace(sig) / 3;
+    const auto e = exp(3 * pr * (iss / 2));
+    const auto ch = (e + 1 / e) / 2;
+    const auto sh = (e - 1 / e) / 2;
+    // normal
+    const auto dS_dss =
       (-2 * power<2>(seq) * iss - 3 * f * pr * sh) * power<2>(iss);
-  const auto sgn = (dS_dss < 0) ? -1 : 1;
-  const auto idS_dss =
+    const auto sgn = (dS_dss < 0) ? -1 : 1;
+    const auto idS_dss =
       sgn * ((tfel::math::ieee754::fpclassify(dS_dss) == FP_ZERO)
-                 ? 1 / seps
-                 : 1 / std::abs(dS_dss));
-  const auto dS_dsig = 3 * power<2>(iss) * s + //
-                       f * iss * sh * id;
-  const auto n = eval(-idS_dss * dS_dsig);
-  // second derivative of the normal
-  const auto d2S_dsig2 = (2 * M + ((f / 2) * ch * (id ^ id))) * power<2>(iss);
-  const auto d2S_dsigdss =
+	     ? 1 / seps
+	     : 1 / std::abs(dS_dss));
+    const auto dS_dsig = 3 * power<2>(iss) * deviator(sig) + //
+      f * iss * sh * id;
+    const auto n = eval(-dS_dsig * idS_dss);
+
+    // derivative of \(\sigma^{\star}\) with respect to \(f\)
+    const auto dS_df = 2 * ch - 2 * f;
+    const auto dss_df = -dS_df * idS_dss;
+    // result
+    return {ss, n, dss_df};
+  } // end of computeGurson1975StressNormal
+  
+  template <typename StressStensor>
+  std::tuple<Gurson1975StressType<StressStensor>,
+	     Gurson1975StressNormalType<StressStensor>,
+	     Gurson1975StressDerivativeWithRespectToPorosityType<StressStensor>,
+	     Gurson1975StressSecondDerivativeType<StressStensor>,
+	     Gurson1975NormalDerivativeWithRespectToPorosityType<StressStensor>>
+  computeGurson1975StressSecondDerivative(
+					  const StressStensor &sig, const Gurson1975PorosityType<StressStensor> f,
+					  const Gurson1975StressCriterionParameters<StressStensor> &p,
+					  const Gurson1975StressType<StressStensor> seps) {
+    constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
+    constexpr const auto M = tfel::math::st2tost2<N,double>::M();
+    using normal = Gurson1975StressNormalType<StressStensor>;
+    using namespace tfel::math;
+    
+    constexpr const auto id = normal::Id();
+    const auto s  = deviator(sig);
+    const auto ss = computeGurson1975Stress(sig,f,p,seps);
+    const auto iss = 1 / std::max(ss, seps);
+    const auto seq = sigmaeq(sig);
+    const auto pr = trace(sig) / 3;
+    const auto e = exp(3 * pr * (iss / 2));
+    const auto ch = (e + 1 / e) / 2;
+    const auto sh = (e - 1 / e) / 2;
+    // normal
+    const auto dS_dss =
+      (-2 * power<2>(seq) * iss - 3 * f * pr * sh) * power<2>(iss);
+    const auto sgn = (dS_dss < 0) ? -1 : 1;
+    const auto idS_dss =
+      sgn * ((tfel::math::ieee754::fpclassify(dS_dss) == FP_ZERO)
+	     ? 1 / seps
+	     : 1 / std::abs(dS_dss));
+    const auto dS_dsig = 3 * power<2>(iss) * s + //
+      f * iss * sh * id;
+    const auto n = eval(-idS_dss * dS_dsig);
+    // second derivative of the normal
+    const auto d2S_dsig2 = (2 * M + ((f / 2) * ch * (id ^ id))) * power<2>(iss);
+    const auto d2S_dsigdss =
       (-6 * iss * s - f * sh * id - 3 * (f / 2) * pr * iss * ch * id) *
       power<2>(iss);
-  const auto d2S_dss2 = 6 * power<2>(seq) * power<4>(iss) + //
-    6 * f * pr * power<3>(iss) * sh + //
-    4.5 * f * power<2>(pr) * power<4>(iss) * ch;
+    const auto d2S_dss2 = 6 * power<2>(seq) * power<4>(iss) + //
+      6 * f * pr * power<3>(iss) * sh + //
+      9 * (f / 2) * power<2>(pr) * power<4>(iss) * ch;
+    
+  const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
+    power<2>(idS_dss) * (dS_dsig ^ (d2S_dsigdss + (d2S_dss2 * n)));
 
-  //const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
-  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
-  const auto dn_dsig = (- idS_dss * d2S_dsig2) + (idS_dss * ((-n ^ d2S_dsigdss) + (d2S_dsigdss ^ -n))) - ((idS_dss * d2S_dss2) * (-n ^ -n));
-  //const auto dn_dsig = - idS_dss * (d2S_dsig2 + (d2S_dsigdss ^ n)) + //
-  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) ^ dS_dsig);
-
-    // derivatives with respect to \(f\)
+  // derivatives with respect to \(f\)
   const auto dS_df = 2 * (ch - f);
   const auto dss_df     = -dS_df * idS_dss;
   const auto d2S_dssdf  =  -3 * pr * power<2>(iss) * sh;  
   const auto d2S_dsigdf =  iss * sh * id;
-  const auto dn_df      = -idS_dss * (d2S_dsigdf + (d2S_dsigdss * dss_df)) + //
-                          power<2>(idS_dss) * ((d2S_dssdf + (d2S_dss2 * dss_df)) * dS_dsig);
-  //const auto dn_df = - idS_dss * (d2S_dsigdf + (d2S_dssdf * n)) + //
-  //  power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) * dS_df);
+  const auto dn_df      = -idS_dss * (d2S_dsigdf + (d2S_dssdf * n)) + //
+                          power<2>(idS_dss) * ((d2S_dsigdss + (d2S_dss2 * n)) * dS_df);
 
   return {ss, n, dss_df, dn_dsig, dn_df};
 } // end of computeGurson1975SecondDerivative

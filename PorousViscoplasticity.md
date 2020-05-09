@@ -255,8 +255,8 @@ $$\frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial 
 $$\frac{\partial \sstar}{\partial f} = -\paren{\frac{\partial S}{\partial \sstar} }^{-1} \frac{\partial S}{\partial {f}}$$
 
 $$
-\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} + \frac{\partial^2 S}{\partial \tsigma \partial \sstar}  \frac{\partial \sstar}{\partial \tsigma} \bigg) 
- + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} + \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma}  \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg)
+\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} + \frac{\partial^2 S}{\partial \tsigma \partial \sstar} \otimes  \frac{\partial \sstar}{\partial \tsigma} \bigg) 
+ + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial S}{\partial \tsigma} \bigg) \otimes \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} + \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma}  \bigg) 
 $$
 
 $$\frac{\partial^2 \sstar}{\partial \tsigma \partial f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} + \frac{\partial^2 S}{\partial f \partial \sstar}  \frac{\partial \sstar}{\partial \tsigma} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} +  \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma} \bigg) \bigg(\frac{\partial S}{\partial f} \bigg) $$
@@ -283,8 +283,9 @@ $$
 \frac{\partial S}{\partial f} &= \frac{\sigma_{vM}}{\sstar (1-f)^2} + \frac{2}{3} D_R \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \paren{1 + \frac{3 f q_R \sigma_m}{2 \sstar (1-f)^2}    } \\
 \frac{\partial^2 S}{\partial \tsigma^2} &= \frac{3}{2(1-f)\sstar \sigma_{vM} }    \paren{ \frac{2}{3} \underline{\bf{M}} - \frac{3}{2} \frac{\underline{s}}{\sigma_{vM}}  \otimes \frac{\underline{s}}{\sigma_{vM}} } + \frac{f D_R q_R^2 }{6 (1-f)^2 \sstar^2} \underline{1} \otimes \underline{1}   \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}\\
 \frac{\partial^2 S}{\partial \tsigma \partial \sstar } &=  - \frac{3 \underline{s}}{2 (1-f) \sigma_{vM} \sstar^2 }  - \paren{1 + \frac{3 q_R \sigma_m}{2 (1- f) \sstar}} \frac{f D_R q_R}{3 (1-f) \sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \underline{1}\\
-\frac{\partial^2 S}{\partial \tsigma \partial f} &= \frac{3 \underline{s}}{2 (1-f)^2 \sigma_{vM} \sstar }  + \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar}} \frac{f D_R q_R}{3 (1-f)^2 \sstar} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \underline{1} \\
-\frac{\partial^2 S}{\partial \sstar \partial f} &= -\frac{\sigma_{vM}   }{(1-f)^2 \sstar^2 }  + \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar}} \frac{f D_R q_R \sigma_m}{ (1-f)^2 \sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}  \\
+\frac{\partial^2 S}{\partial \tsigma \partial f} &= \frac{3 \underline{s}}{2 (1-f)^2 \sigma_{vM} \sstar }  + \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar} + \frac{1-f}{f}} \frac{f D_R q_R}{3 (1-f)^2 \sstar} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }} \underline{1} \\
+\frac{\partial^2 S}{\partial \sstar \partial f} &= -\frac{\sigma_{vM}   }{(1-f)^2 \sstar^2 }  - \paren{1 + \frac{3 q_R \sigma_m}{2 (1 - f) \sstar} + \frac{1-f}{f}} \frac{f D_R q_R \sigma_m}{ (1-f)^2 \sstar^2} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}  \\
+\frac{\partial^2 S}{\partial \sstar^2} &= \frac{2\sigma_{vM}}{(1-f)\sstar^3} + \paren{1 + \frac{3 q_R \sigma_m}{4 (1-f) \sstar}} \frac{2fD_Rq_R \sigma_m}{(1-f)\sstar^3} \exp{\paren{\frac{3}{2} q_R \frac{\sigma_m}{(1 - f )\sstar}    }}
 \end{aligned}
 $$
 
@@ -294,13 +295,15 @@ $$\frac{\partial \sstar}{\partial \tsigma} = -\paren{\frac{\partial S}{\partial 
 
 $$\frac{\partial \sstar}{\partial f} = -\paren{\frac{\partial S}{\partial \sstar} }^{-1} \frac{\partial S}{\partial {f}}$$
 
-$$\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} \bigg) + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg)
+$$
+\frac{\partial^2 \sstar}{\partial \tsigma^2} = - \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma^2} + \frac{\partial^2 S}{\partial \tsigma \partial \sstar} \otimes  \frac{\partial \sstar}{\partial \tsigma} \bigg) 
+ + \bigg(\frac{\partial S}{\partial \sstar} \bigg)^{-2} \bigg(\frac{\partial S}{\partial \tsigma} \bigg) \otimes \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} + \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma}  \bigg) 
 $$
 
-$$\frac{\partial^2 \sstar}{\partial \tsigma \partial \Delta f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \sstar \partial f} \bigg) \bigg(\frac{\partial S}{\partial \tsigma} \bigg) $$
+$$\frac{\partial^2 \sstar}{\partial \tsigma \partial f} = - \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-1} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial f} + \frac{\partial^2 S}{\partial f \partial \sstar}  \frac{\partial \sstar}{\partial \tsigma} \bigg) + \bigg(\frac{\partial S}{\partial  \sstar} \bigg)^{-2} \bigg(\frac{\partial^2 S}{\partial \tsigma \partial \sstar} +  \frac{\partial^2 S}{ \partial \sstar^2}  \frac{\partial \sstar}{\partial \tsigma} \bigg) \bigg(\frac{\partial S}{\partial f} \bigg) $$
 
 
-
+<!--
 - **UserDefinedGenericGrowth**
 
 $$  S = A\frac{\sigma_1}{\sstar} + B \cosh{\paren{ \frac{C \sigma_2}{\sigma^{\star}}    }} + D = 0$$ 
@@ -383,6 +386,8 @@ The first and second order derivatives of $\sstar$ are:
 \end{equation}
 
 > **Note** Many models developped for porous materials and accounting for anisotropy and void shape effects can be recasted into such generic form of the stress criterion, such as [@benzergabesson2001], [@madou2012a], [@morin2015], [@paux2018]
+
+-->
 
 - **UserDefinedGenericNeckingCoalescence**
 
