@@ -1,0 +1,53 @@
+{
+library : {
+name   : "Behaviour";
+type   : SHARED_LIBRARY;
+prefix : "lib";
+suffix : "so";
+install_path : "";
+sources : {
+"RousselierTanguyBesson2002PerfectPlasticity-generic.cxx",
+"RousselierTanguyBesson2002PerfectPlasticity.cxx",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian-generic.cxx",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian.cxx"
+};
+cppflags : {
+"$(shell tfel-config --cppflags --compiler-flags)"
+};
+include_directories : {
+"$(shell tfel-config --include-path)"
+};
+link_directories : {
+"$(shell tfel-config --library-path)"
+};
+link_libraries : {
+"$(shell tfel-config --library-dependency --material --mfront-profiling --physical-constants)"
+};
+epts : {
+"RousselierTanguyBesson2002PerfectPlasticity_AxisymmetricalGeneralisedPlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_AxisymmetricalGeneralisedPlaneStress",
+"RousselierTanguyBesson2002PerfectPlasticity_Axisymmetrical",
+"RousselierTanguyBesson2002PerfectPlasticity_PlaneStress",
+"RousselierTanguyBesson2002PerfectPlasticity_PlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_GeneralisedPlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_Tridimensional",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_AxisymmetricalGeneralisedPlaneStress",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_Axisymmetrical",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_PlaneStress",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_PlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_GeneralisedPlaneStrain",
+"RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian_Tridimensional"
+};
+};
+headers : {
+"MFront/GenericBehaviour/RousselierTanguyBesson2002PerfectPlasticity-generic.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticity.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticityBehaviourData.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticityIntegrationData.hxx",
+"MFront/GenericBehaviour/RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian-generic.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobian.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobianBehaviourData.hxx",
+"TFEL/Material/RousselierTanguyBesson2002PerfectPlasticity_NumericalJacobianIntegrationData.hxx"
+};
+};

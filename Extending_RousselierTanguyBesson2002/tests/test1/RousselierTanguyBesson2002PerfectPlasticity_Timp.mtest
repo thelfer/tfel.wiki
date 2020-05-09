@@ -1,0 +1,11 @@
+//@MaximumNumberOfSubSteps 1;
+@Behaviour<generic> 'src/libBehaviour.so' 'RousselierTanguyBesson2002PerfectPlasticity';
+
+// external state variables
+@ExternalStateVariable 'Temperature' 293.15;
+@InternalStateVariable 'Porosity' 0.01;
+@ImposedStrain 'EXX' {0:0, 1:1.5};
+@NonLinearConstraint<Stress> 'SYY - 0.7*SXX';
+@NonLinearConstraint<Stress> 'SZZ - 0.7*SXX';
+
+@Times{0, 1 in 100};
