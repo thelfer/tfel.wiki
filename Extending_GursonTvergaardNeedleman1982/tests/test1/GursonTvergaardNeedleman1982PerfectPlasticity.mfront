@@ -44,6 +44,13 @@ p.setGlossaryName("EquivalentPlasticStrain");
 @StateVariable real f;
 f.setGlossaryName("Porosity");
 
+@AuxiliaryStateVariable real broken;
+
+@LocalVariable real df_e;
+@LocalVariable size_t iter_f;
+@LocalVariable bool bf;
+@LocalVariable Stensor n;
+
 //! \brief parameters of the yield criterion
 @LocalVariable GursonTvergaardNeedleman1982StressCriterionParameters<StressStensor> params;
 //! \brief flag stating that an elastic loading takes place
@@ -57,10 +64,17 @@ f.setGlossaryName("Porosity");
   params.q_2 = q_2;
   params.q_3 = q_3;
   // elastic prediction
-  const auto seps = strain{1e-12} * young;
-  const auto se = this->computeElasticPrediction();
-  const auto seq_e = computeGursonTvergaardNeedleman1982Stress(se, this->f, params, seps);
-  bp = seq_e > R0;
+  df_e = real{};
+  iter_f = size_t{};
+  bf = false;
+  if (broken < 0.5) {
+    const auto seps = strain{1e-12} * young;
+    const auto se = this->computeElasticPrediction();
+    const auto seq_e = computeGursonTvergaardNeedleman1982Stress(se, this->f, params, seps);
+    bp = seq_e > R0;
+  } else {
+    bp = true;
+  }
 }
 
 @Integrator {
@@ -68,34 +82,71 @@ f.setGlossaryName("Porosity");
     // elastic loading, nothing to be done
     return true;
   }
-  const auto seps = strain{1e-12} * young;
-  const auto f_ = min(max(f + theta * df, real(0)), real(1));
+  if (broken > 0.5) {
+    feel = eel + deel;
+  } else {
+    const auto seps = strain{1e-12} * young;
+    const auto f_ = min(max(f + theta * df, real(0)), real(1));
 #if __cplusplus >= 201703L
-  const auto[seq, n, dseq_df, dn_ds, dn_df] =
-      computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
+    const auto[seq, n, dseq_df, dn_ds, dn_df] =
+        computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
 #else
-  auto seq = stress{};
-  auto n = GursonTvergaardNeedleman1982StressNormalType<StressStensor>{};
-  auto dseq_df = stress{};
-  auto dn_ds = GursonTvergaardNeedleman1982StressSecondDerivativeType<StressStensor>{};
-  auto dn_df = GursonTvergaardNeedleman1982StressNormalType<StressStensor>{};
-  std::tie(seq, n, dseq_df, dn_ds, dn_df) =
-      computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
+    auto seq = stress{};
+    auto dseq_df = stress{};
+    auto dn_ds = GursonTvergaardNeedleman1982StressSecondDerivativeType<StressStensor>{};
+    auto dn_df = GursonTvergaardNeedleman1982StressNormalType<StressStensor>{};
+    std::tie(seq, n, dseq_df, dn_ds, dn_df) =
+        computeGursonTvergaardNeedleman1982StressSecondDerivative(sig, f_, params, seps);
 #endif
-  // plasticity
-  fp = (seq - R0) / young;
-  dfp_ddp = (seq < seps) ? 1 : 0;
-  dfp_ddeel = theta * (n | D) / young;
-  dfp_ddf = (theta * dseq_df) / young;
-  // equation associated with the split of the strain
-  feel += (1 - f_) * dp * n;
-  dfeel_ddeel += theta * (1 - f_) * dp * dn_ds * D;
-  dfeel_ddp = (1 - f_) * n;
-  dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
-  // equation associated with the porosity evolution
-  ff -= power<2>(1 - f_) * dp * trace(n);
-  dff_ddf += 2 * theta * (1 - f_) * dp * trace(n) -
-             power<2>(1 - f_) * dp * trace(dn_df);
-  dff_ddp = -power<2>(1 - f_) * trace(n);
-  dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+    // plasticity
+    fp = (seq - R0) / young;
+    dfp_ddp = (seq < seps) ? 1 : 0;
+    dfp_ddeel = theta * (n | D) / young;
+    dfp_ddf = (theta * dseq_df) / young;
+    // equation associated with the split of the strain
+    feel += (1 - f_) * dp * n;
+    dfeel_ddeel += theta * (1 - f_) * dp * dn_ds * D;
+    dfeel_ddp = (1 - f_) * n;
+    dfeel_ddf = -theta * dp * n + theta * (1 - f_) * dp * dn_df;
+    // equation associated with the porosity evolution
+    if (bf) {
+      ff -= power<2>(1 - f_) * dp * trace(n);
+      dff_ddf += 2 * theta * (1 - f_) * dp * trace(n) - power<2>(1 - f_) * dp * trace(dn_df);
+      dff_ddp = -power<2>(1 - f_) * trace(n);
+      dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+    } else {
+      ff -= df_e;
+    }
+  }
 }
+
+@AdditionalConvergenceChecks{
+  if (converged && bp && (broken < 0.5)) {
+    if (!bf) {
+      // new porosity increment estimate;
+      const auto f_ = f + df_e;
+      auto df_n = power<2>(1 - f_) * dp * trace(n);
+      if (f_ + df_n > f_r) {
+        df_n = (f_ + f_r) / 2 - f;
+      }
+      auto ddf = df_n - df_e;
+      if (abs(ddf) < epsilon) {
+        bf = true;
+        if (f_ > 0.99 * f_r) {
+          broken = true;
+        }
+      } else {
+        if (iter_f > 100) {
+          throw(DivergenceException());
+        }
+        iter = 0;
+        ++iter_f;
+        df_e = df_n;
+      }
+      converged = false;
+    } else {
+      std::cout << "iter: " << iter << '\n';
+    }
+  }
+}
+

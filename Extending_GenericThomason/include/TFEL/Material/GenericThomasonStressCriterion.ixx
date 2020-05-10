@@ -25,10 +25,9 @@ namespace tfel {
   namespace material {
 
     template <typename StressStensor>
-    std::ostream& operator<<(
-        std::ostream& os,
-        const GenericThomasonStressCriterionParameters<StressStensor>& p) {
-      os << "{A: " << p.A<< "}";
+    std::ostream& operator<<(std::ostream& os,
+                             const GenericThomasonStressCriterionParameters<StressStensor>& p) {
+      os << "{A: " << p.A << "}";
       return os;
     }  // end of operator <<
 
@@ -38,22 +37,19 @@ namespace tfel {
         const GenericThomasonPorosityType<StressStensor> f,
         const GenericThomasonStressCriterionParameters<StressStensor>& p,
         const GenericThomasonStressType<StressStensor> seps) {
-
       using real = GenericThomasonBaseType<StressStensor>;
-      
-      tfel::math::tmatrix<3u, 3u, real> mp;
       tfel::math::tvector<3u, real> vp;
-      std::tie(vp, mp) = sig.computeEigenVectors();
-      const int indmax = [&vp]() -> short {
-	if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
-	  return 1;
-	} if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
-	  return 2;
-	}
-	return 0;
+      sig.computeEigenValues(vp);
+      const auto indmax = [&vp]() -> unsigned short {
+        if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
+          return 1;
+        }
+        if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
+          return 2;
+        }
+        return 0;
       }();
-      const auto ss = p.A * std::max(vp(indmax),seps);
-      
+      const auto ss = p.A * std::max(vp(indmax), seps);
       return ss;
     }  // end of computeGenericThomasonYieldStress
 
@@ -66,27 +62,24 @@ namespace tfel {
         const GenericThomasonPorosityType<StressStensor> f,
         const GenericThomasonStressCriterionParameters<StressStensor>& p,
         const GenericThomasonStressType<StressStensor> seps) {
-      
       using real = GenericThomasonBaseType<StressStensor>;
-
       tfel::math::tmatrix<3u, 3u, real> mp;
       tfel::math::tvector<3u, real> vp;
-      std::tie(vp, mp) = sig.computeEigenVectors();
-      const int indmax = [&vp]() -> short {
-	if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
-	  return 1;
-	} if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
-	  return 2;
-	}
-	return 0;
+      sig.computeEigenVectors(vp,mp);
+      const auto indmax = [&vp]() -> unsigned short {
+        if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
+          return 1;
+        }
+        if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
+          return 2;
+        }
+        return 0;
       }();
       GenericThomasonStressNormalType<StressStensor> ds[3];
       std::tie(ds[0], ds[1], ds[2]) = sig.computeEigenTensors(mp);
-
-      const auto ss = p.A * std::max(vp(indmax),seps);
+      const auto ss = p.A * std::max(vp(indmax), seps);
       const auto dss_dsig = p.A * ds[indmax];
-      const auto dss_df = 0;
-      
+      const auto dss_df = GenericThomasonStressDerivativeWithRespectToPorosityType<StressStensor>{};
       return {ss, dss_dsig, dss_df};
     }  // end of computeGenericThomasonStressNormal
 
@@ -101,33 +94,33 @@ namespace tfel {
         const GenericThomasonPorosityType<StressStensor> f,
         const GenericThomasonStressCriterionParameters<StressStensor>& p,
         const GenericThomasonStressType<StressStensor> seps) {
-      
       constexpr const auto N = tfel::math::StensorTraits<StressStensor>::dime;
+      using stress = GenericThomasonStressType<StressStensor>;
       using real = GenericThomasonBaseType<StressStensor>;
 
       tfel::math::tmatrix<3u, 3u, real> mp;
-      tfel::math::tvector<3u, real> vp;
-      std::tie(vp, mp) = sig.computeEigenVectors();
-      const int indmax = [&vp]() -> short {
-	if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
-	  return 1;
-	} if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
-	  return 2;
-	}
-	return 0;
+      tfel::math::tvector<3u, stress> vp;
+      sig.computeEigenVectors(vp,mp);
+      const auto indmax = [&vp]() -> unsigned short {
+        if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
+          return 1;
+        }
+        if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
+          return 2;
+        }
+        return 0;
       }();
       GenericThomasonStressNormalType<StressStensor> ds[3];
       std::tie(ds[0], ds[1], ds[2]) = sig.computeEigenTensors(mp);
-
-      tfel::math::st2tost2<N, real> dn[3];     
-      tfel::math::stensor<N, real>::computeEigenTensorsDerivatives(dn[0],dn[1],dn[2],vp,mp,1.e-7);
-
-      const auto ss = p.A * std::max(vp(indmax),seps);
+      GenericThomasonStressSecondDerivativeType<StressStensor> dn[3];
+      tfel::math::stensor<N, real>::computeEigenTensorsDerivatives(dn[0], dn[1], dn[2], vp, mp,
+                                                                   1.e-7);
+      const auto ss = p.A * std::max(vp(indmax), seps);
       const auto dss_dsig = p.A * ds[indmax];
-      const auto dss_df = 0; 
+      const auto dss_df = GenericThomasonStressDerivativeWithRespectToPorosityType<StressStensor>{};
       const auto d2ss_dsig2 = p.A * dn[indmax];
-      const auto d2ss_dsigdf = 0*dss_dsig;
-      
+      const auto d2ss_dsigdf =
+          GenericThomasonNormalDerivativeWithRespectToPorosityType<StressStensor>{};
       return {ss, dss_dsig, dss_df, d2ss_dsig2, d2ss_dsigdf};
     }  // end of computeGenericThomasonSecondDerivative
 

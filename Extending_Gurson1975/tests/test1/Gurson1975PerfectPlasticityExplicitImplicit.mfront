@@ -1,7 +1,7 @@
 @DSL Implicit;
-@Behaviour Gurson1975PerfectPlasticity;
+@Behaviour Gurson1975PerfectPlasticityExplicitImplicit;
 @Author Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
-@Date Thomas Helfer, Jérémy Hure, Mohamed Shokeir;
+@Date 04/2020;
 @Description {
   Implementation of a perfect plastic behaviour
   based on the Gurson1975 criterion.
@@ -28,10 +28,15 @@ p.setGlossaryName("EquivalentPlasticStrain");
 @StateVariable real f;
 f.setGlossaryName("Porosity");
 
+@LocalVariable real df_e;
+@LocalVariable size_t iter_f;
+
 //! \brief parameters of the yield criterion
 @LocalVariable Gurson1975StressCriterionParameters<StressStensor> params;
 //! \brief flag stating that an elastic loading takes place
 @LocalVariable bool bp;
+@LocalVariable bool bf;
+@LocalVariable Stensor n;
 
 @InitLocalVariables {
   // initialize the parameters from the material properties
@@ -40,6 +45,9 @@ f.setGlossaryName("Porosity");
   const auto se = this->computeElasticPrediction();
   const auto seq_e = computeGurson1975Stress(se, this->f, params, seps);
   bp = seq_e > R0;
+  df_e = real{};
+  iter_f = size_t{};
+  bf = false;
 }
 
 @Integrator {
@@ -47,14 +55,13 @@ f.setGlossaryName("Porosity");
     // elastic loading, nothing to be done
     return true;
   }
+  const auto f_ = min(max(f + df, real(0)), real(1));
   const auto seps = strain{1e-12} * young;
-  const auto f_ = min(max(f + theta * df, real(0)), real(1));
 #if __cplusplus >= 201703L
   const auto[seq, n, dseq_df, dn_ds, dn_df] =
       computeGurson1975StressSecondDerivative(sig, f_, params, seps);
 #else
   auto seq = stress{};
-  auto n = Gurson1975StressNormalType<StressStensor>{};
   auto dseq_df = stress{};
   auto dn_ds = Gurson1975StressSecondDerivativeType<StressStensor>{};
   auto dn_df = Gurson1975StressNormalType<StressStensor>{};
@@ -62,19 +69,49 @@ f.setGlossaryName("Porosity");
       computeGurson1975StressSecondDerivative(sig, f_, params, seps);
 #endif
   // plasticity
+  if (seq > 1.5 * R0) {
+    return false;
+  }
   fp = (seq - R0) / young;
   dfp_ddp = (seq < seps) ? 1 : 0;
   dfp_ddeel = theta * (n | D) / young;
-  dfp_ddf = theta * dseq_df / young;
   // equation associated with the split of the strain
-  feel += power<2>(1 - f_) * dp * n;
-  dfeel_ddeel += theta * power<2>(1 - f_) * dp * dn_ds * D;
-  dfeel_ddp = power<2>(1 - f_) * n;
-  dfeel_ddf = -theta * dp * n + theta * power<2>(1 - f_) * dp * dn_df;
-  // equation associated with the porosity evolution
-  ff -= power<2>(1 - f_) * dp * trace(n);
-  dff_ddf += 2 * theta * (1 - f_) * dp * trace(n) -
-             power<2>(1 - f_) * dp * trace(dn_df);
-  dff_ddp = -power<2>(1 - f_) * trace(n);
-  dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+  feel += (1 - f_) * dp * n;
+  dfeel_ddeel += theta * (1 - f_) * dp * dn_ds * D;
+  dfeel_ddp = (1 - f_) * n;
+  if (bf) {
+    ff -= power<2>(1 - f_) * dp * trace(n);
+    dff_ddf += 2 * theta * (1 - f_) * dp * trace(n) -
+               power<2>(1 - f_) * dp * trace(dn_df);
+    dff_ddp = -power<2>(1 - f_) * trace(n);
+    dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+  } else {
+    ff -= df_e;
+  }
+}
+
+@AdditionalConvergenceChecks{
+  if (converged && bp) {
+    if (!bf) {
+      // new porosity increment estimate;
+      const auto f_ = f + df_e;
+      const auto df_n = power<2>(1 - f_) * dp * trace(n);
+      auto ddf = df_n - df_e;
+      std::cout << "iter_f: " << iter_f << " " << std::abs(ddf) << " " << iter
+                << '\n';
+      df_e = df_n;
+      if (abs(ddf) < epsilon) {
+        bf = true;
+      } else {
+        if (iter_f > 100) {
+          throw(DivergenceException());
+        }
+        iter = 0;
+        ++iter_f;
+      }
+      converged = false;
+    } else {
+      std::cout << "iter: " << iter << '\n';
+    }
+  }
 }

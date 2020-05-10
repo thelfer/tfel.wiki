@@ -5,10 +5,16 @@
 #include <vector>
 #include <math.h>
 #include "userFunction.hpp"
-using namespace std; 
+using namespace std;
 
-inline std::vector<double> scalarNewtonSolver(std::function<double (double&, const std::vector<double>&)> f, std::function<double (double&, const std::vector<double>&)> df, const std::vector<double>& param, const double& x1){
-//inline double scalarNewtonSolver(std::function<double (double&, const std::vector<double>&)> f, std::function<double (double&, const std::vector<double>&)> df, const std::vector<double>& param, const double& x1){
+inline std::vector<double> scalarNewtonSolver(
+    std::function<double(double&, const std::vector<double>&)> f,
+    std::function<double(double&, const std::vector<double>&)> df,
+    const std::vector<double>& param,
+    const double& x1) {
+  // inline double scalarNewtonSolver(std::function<double (double&, const std::vector<double>&)> f,
+  // std::function<double (double&, const std::vector<double>&)> df, const std::vector<double>&
+  // param, const double& x1){
 
   double epsilon = 1.e-6;
   int niter_max  = 100;
