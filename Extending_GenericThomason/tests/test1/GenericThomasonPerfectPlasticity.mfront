@@ -29,6 +29,14 @@ p.setGlossaryName("EquivalentPlasticStrain");
 @StateVariable real f;
 f.setGlossaryName("Porosity");
 
+@AuxiliaryStateVariable real W;
+@AuxiliaryStateVariable real lambda;
+@LocalVariable real dW_e;
+@LocalVariable real dlambda_e;
+@LocalVariable size_t iter_;
+
+@AuxiliaryStateVariable real broken;
+
 //! \brief parameters of the yield criterion
 @LocalVariable GenericThomasonStressCriterionParameters<StressStensor> params;
 //! \brief flag stating that an elastic loading takes place
@@ -37,11 +45,28 @@ f.setGlossaryName("Porosity");
 @InitLocalVariables {
   // initialize the parameters from the material properties
   // elastic prediction
-  params.A = A;	
   const auto seps = strain{1e-12} * young;
+
+  const auto iW = 1 / max(W,real(1.e-2));
+  const auto chi = pow((6 / M_PI) * f * lambda * iW,1./3); 
+  const auto ichi = 1 / max(chi,real(1.e-2));
+  const auto iW2 = iW * iW;
+  const auto ichim12= (ichi - 1) * (ichi - 1);
+  const auto chi2 = chi*chi;
+  const auto Cf = (1 - chi2) * (0.1 * iW2 * ichim12 + 1.2 * sqrt(ichi));
+  A = 1 / max(Cf, seps);
+  params.A = A;
+  if (broken < 0.5) {
   const auto se = this->computeElasticPrediction();
   const auto seq_e = computeGenericThomasonStress(se, this->f, params, seps);
   bp = seq_e > R0;
+  } else {
+    bp = true;
+  }
+
+  dW_e = real{};
+  dlambda_e = real{};
+  iter_ = size_t{};
 }
 
 @Integrator {
@@ -49,7 +74,20 @@ f.setGlossaryName("Porosity");
     // elastic loading, nothing to be done
     return true;
   }
+    if (broken > 0.5) {
+    feel = eel + deel;
+  } else {
   const auto seps = strain{1e-12} * young;
+
+  const auto iW = 1 / max((W + dW_e),real(1.e-2));
+  const auto chi = pow((6 / M_PI) * f * (lambda + dlambda_e) * iW,1./3); 
+  const auto ichi = 1 / max(chi,real(1.e-2));
+  const auto iW2 = iW * iW;
+  const auto ichim12= (ichi - 1) * (ichi - 1);
+  const auto chi2 = chi*chi;
+  const auto Cf = (1 - chi2) * (0.1 * iW2 * ichim12 + 1.2 * sqrt(ichi));
+  A = 1 / max(Cf, seps);
+  params.A = A;	
   const auto f_ = min(max(f + theta * df, real(0)), real(1));
 #if __cplusplus >= 201703L
   const auto[seq, n, dseq_df, dn_ds, dn_df] =
@@ -79,4 +117,56 @@ f.setGlossaryName("Porosity");
              power<2>(1 - f_) * dp * trace(dn_df);
   dff_ddp = -power<2>(1 - f_) * trace(n);
   dff_ddeel -= theta * power<2>(1 - f_) * dp * (Stensor::Id() | (dn_ds * D));
+}
+}
+
+@AdditionalConvergenceChecks{
+  if (converged && bp && (broken < 0.5)) {
+
+     const auto iW = 1 / max((W + dW_e),real(1.e-2));
+     const auto chi = pow((6 / M_PI) * f * (lambda + dlambda_e) * iW,1./3);
+     const auto ichi = 1 / max(chi,real(1.e-2));
+
+     const auto depp = deviator(deto - deel);
+     const auto deeq = sqrt((2. / 3.) * (depp | depp));
+     const auto dW_n = 9 * ((lambda + dlambda_e) / 4) * iW * (1 - (2 / M_PI) * ichi * ichi) * deeq;
+
+     tfel::math::tmatrix<3u, 3u, real> mp;
+     tfel::math::tvector<3u, real> vp;
+     deto.computeEigenVectors(vp,mp);
+     const auto indmax = [&vp]() -> unsigned short {
+       if ((vp(1) >= vp(0)) && (vp(1) >= vp(2))) {
+         return 1;
+       }
+       if ((vp(2) >= vp(0)) && (vp(2) >= vp(1))) {
+         return 2;
+       }
+       return 0;
+      }();
+
+     const auto dlambda_n = (lambda + dlambda_e) * vp(indmax);
+   
+     auto ddW = dW_n - dW_e;
+     auto ddlambda = dlambda_n - dlambda_e;
+     dW_e = dW_n;
+     dlambda_e = dlambda_n;
+     
+     if ((abs(ddW) < epsilon) && (abs(ddlambda) < epsilon)) {
+       converged = true;
+       W = W + dW_e;
+       lambda = lambda + dlambda_e;
+       auto iW = 1 / max((W),real(1.e-2));
+       auto chi = pow((6 / M_PI) * f * (lambda) * iW,1./3);
+       if (chi > 0.99){
+       	  broken = true;
+       }
+       
+       } else {
+         converged = false;
+         if (iter_ > 100) {
+          throw(DivergenceException());
+          }
+        ++iter_;
+     }
+  }
 }
