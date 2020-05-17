@@ -8,8 +8,8 @@
 @InternalStateVariable 'W' 1.;
 @InternalStateVariable 'lambda' 1.;
 
-@ImposedStrain 'EXX' {0:0, 1:0.1};
-@NonLinearConstraint<Stress> 'SYY - 0.7*SXX';
-@NonLinearConstraint<Stress> 'SZZ - 0.7*SXX';
+@ImposedStrain 'EXX' {0:0, 1:0.3};
+@NonLinearConstraint<Stress> 'SYY - 0.4*SXX';
+@NonLinearConstraint<Stress> 'SZZ - 0.4*SXX';
 
 @Times{0, 1 in 100};

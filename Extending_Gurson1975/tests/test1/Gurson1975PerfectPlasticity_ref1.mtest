@@ -1,0 +1,22 @@
+@Author HELFER Thomas 202608;
+@Date   01/04/2020;
+@Description{
+
+};
+
+@ModellingHypothesis 'Tridimensional';
+@Behaviour<Generic> 'src/libBehaviour.so' 'Gurson1975PerfectPlasticity';
+@InternalStateVariable 'Porosity' 1e-3;
+@ExternalStateVariable 'Temperature' 293.15 ;
+
+@Parameter 'YoungModulus' 200e3;
+@Parameter 'PoissonRatio' 0.3;
+
+@Parameter 'YieldStrength' 200.;
+
+@Real 'A' '0.4';
+@NonLinearConstraint<Stress> 'SYY - A*SXX';
+@NonLinearConstraint<Stress> 'SZZ - A*SXX';
+
+@ImposedStrain 'EXX' {0 : 0, 1 : 2.5};
+@Times{0, 1. in 1000};

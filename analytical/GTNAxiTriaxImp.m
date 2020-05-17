@@ -1,8 +1,16 @@
-function dydt = GTNAxiTriaxImp(t,y,T,q1,q2,q3)
+function dydt = GTNAxiTriaxImp(t,y,T,q1,q2,q3,fc,fr)
 
-tmp = GTNcriterionAxi(T,y(3),q1,q2,q3);
+delta = ((1/q1) - fc)/(fr - fc);
 
-X = q1*q2*y(3)*sinh(0.5*q2*tmp*(1+2*T));
+if (y(3) < fc)
+    fst = y(3);
+else
+    fst = fc + delta*(y(3) - fc);
+end
+
+tmp = GTNcriterionAxi(T,y(3),q1,q2,q3,fc,fr);
+
+X = q1*q2*fst*sinh(0.5*q2*tmp*(1+2*T));
 dexx = 1;
 deyy = (X + tmp*(T-1))/(X + 2*tmp*(1-T));
 dydt = [dexx; ...

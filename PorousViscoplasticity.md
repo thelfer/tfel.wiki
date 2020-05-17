@@ -389,7 +389,7 @@ The first and second order derivatives of $\sstar$ are:
 
 -->
 
-- **UserDefinedGenericNeckingCoalescence**
+- **GenericThomason**
 
 $$ \sstar = A \sigma_I$$
 
@@ -408,6 +408,16 @@ $$
 $$
 
 where $\{e_I, e_{II}, e_{III} \}$ is the eigenvectors associated with the eigenvalues of the stress tensor $\{ \sigma_I, \sigma_{II}, \sigma_{III}  \}$.
+
+The Thomason model corresponds to:
+
+$$A^{-1} = (1 - \chi^2)\left[0.1\left(\frac{\chi^{-1}-1}{W}\right)^2 + 1.2\sqrt{\chi^{-1}}    \right]\ \ \ \ \ \mathrm{with}\ \ \ \ \ \chi = \left(\frac{6 f \lambda}{\pi W}\right)^{1/3} $$
+
+The evolutions of the void aspect ratio $W$ and cell aspect ratio $\lambda$ are define by:
+
+$$\dot{W} = \frac{9 \lambda}{4 W} \left(1 - \frac{2}{\pi \chi^2}   \right) \dot{\varepsilon}^p_{eq} $$
+
+$$\dot{\lambda} = \lambda \dot{\varepsilon}_{II} $$
 
 ## Nucleation terms
 

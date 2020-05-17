@@ -1,0 +1,24 @@
+@Author HELFER Thomas 202608;
+@Date   01/04/2020;
+@Description{
+
+};
+
+@ModellingHypothesis 'Tridimensional';
+@Behaviour<Generic> 'src/libBehaviour.so' 'RousselierTanguyBesson2002PerfectPlasticity';
+@InternalStateVariable 'Porosity' 1e-3;
+@ExternalStateVariable 'Temperature' 293.15 ;
+
+@Parameter 'YoungModulus' 200e3;
+@Parameter 'PoissonRatio' 0.3;
+
+@Parameter 'YieldStrength' 200.;
+@Parameter 'RousselierTanguyBessonYieldCriterion_DR' 2.;
+@Parameter 'RousselierTanguyBessonYieldCriterion_qR' 1.;
+
+@Real 'A' '0.7273';
+@NonLinearConstraint<Stress> 'SYY - A*SXX';
+@NonLinearConstraint<Stress> 'SZZ - A*SXX';
+
+@ImposedStrain 'EXX' {0 : 0, 1 : 0.5};
+@Times{0, 1. in 1000};

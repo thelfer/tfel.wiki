@@ -1,0 +1,16 @@
+function dydt = ThomasonAxiTriaxImp(t,y,T)
+
+f = y(3);
+lambda = y(5);
+W = y(4);
+
+chi = ((6*f*lambda)/(pi*W))^(1/3);
+cf = (1 - chi^2)*(
+
+dexx = 1;
+deyy = (-0.5+X)/(1+X);
+dydt = [dexx; ...
+        deyy; ...
+        (1-y(3))*(dexx + 2*deyy)];
+    
+end

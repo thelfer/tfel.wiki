@@ -16,9 +16,9 @@
 @Epsilon 1.e-14;
 @Theta 1;
 
-@ComputeStiffnessTensor<UnAltered>{200e9, 0.3};
+@ComputeStiffnessTensor<UnAltered>{200e3, 0.3};
 
-@Parameter stress R0 = 150e6;
+@Parameter stress R0 = 200.;
 R0.setGlossaryName("YieldStress");
 @Parameter A = 1.5;
 A.setEntryName("GenericThomasonYieldCriterion_A");
